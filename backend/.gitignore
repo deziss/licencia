@@ -20,6 +20,9 @@ coverage/
 *.log
 npm-debug.log*
 
+# NestJS boilerplate readme (root README.md is the real one)
+README.md
+
 # OS / IDE
 .DS_Store
 Thumbs.db
