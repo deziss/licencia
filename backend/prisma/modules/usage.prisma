@@ -1,0 +1,46 @@
+// ─────────────────────────────────────────────
+//  Usage Metering
+// ─────────────────────────────────────────────
+
+model UsageEvent {
+  id             String    @id @default(uuid())
+  tenantId       String
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customerId     String?
+  featureId      String
+  feature        Feature   @relation(fields: [featureId], references: [id])
+
+  quantity       Int       @default(1)
+  timestamp      DateTime  @default(now())
+  idempotencyKey String?   @unique
+
+  licenseKeyId   String?
+  metadata       Json?
+
+  @@index([tenantId, featureId, timestamp])
+  @@index([customerId, featureId, timestamp])
+  @@index([tenantId, timestamp])
+  @@map("usage_events")
+}
+
+model UsageAggregate {
+  id             String    @id @default(uuid())
+  tenantId       String
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customerId     String?
+  featureId      String
+  feature        Feature   @relation(fields: [featureId], references: [id])
+
+  periodStart    DateTime
+  periodEnd      DateTime
+  totalQuantity  BigInt    @default(0)
+  eventCount     Int       @default(0)
+
+  billedQuantity BigInt    @default(0)
+  billedAt       DateTime?
+
+  @@unique([tenantId, customerId, featureId, periodStart])
+  @@index([tenantId, featureId, periodStart])
+  @@index([customerId, periodStart])
+  @@map("usage_aggregates")
+}

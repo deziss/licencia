@@ -1,0 +1,152 @@
+// ─────────────────────────────────────────────
+//  Enums
+// ─────────────────────────────────────────────
+
+enum PlatformRole {
+  SUPERADMIN
+  TENANT_ADMIN
+  TENANT_MEMBER
+  CUSTOMER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+  PENDING_VERIFICATION
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  TRIAL
+  CHURNED
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum FeatureType {
+  BOOLEAN
+  LIMIT
+  METERED
+}
+
+enum PlanStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  LIFETIME
+}
+
+enum PriceModel {
+  FLAT
+  PER_UNIT
+  TIERED
+  VOLUME
+  PACKAGE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  PAUSED
+  CANCELED
+  EXPIRED
+}
+
+enum LicenseKeyStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+  EXPIRED
+}
+
+enum LicenseKeyType {
+  ONLINE
+  OFFLINE
+  PERPETUAL
+}
+
+enum UsageResetCycle {
+  NONE
+  DAILY
+  MONTHLY
+  BILLING_PERIOD
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentGateway {
+  STRIPE
+  RAZORPAY
+  MANUAL
+}
+
+enum WebhookEventType {
+  SUBSCRIPTION_CREATED
+  SUBSCRIPTION_RENEWED
+  SUBSCRIPTION_CANCELED
+  SUBSCRIPTION_EXPIRED
+  SUBSCRIPTION_UPGRADED
+  SUBSCRIPTION_DOWNGRADED
+  LICENSE_CREATED
+  LICENSE_ACTIVATED
+  LICENSE_REVOKED
+  LICENSE_EXPIRED
+  INVOICE_CREATED
+  INVOICE_PAID
+  INVOICE_OVERDUE
+  PAYMENT_SUCCEEDED
+  PAYMENT_FAILED
+  USAGE_THRESHOLD_REACHED
+  CUSTOMER_CREATED
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  API_ACCESS
+  LICENSE_VALIDATE
+  LICENSE_ACTIVATE
+  LICENSE_REVOKE
+  PAYMENT_ATTEMPT
+  PERMISSION_CHANGE
+  SUBSCRIPTION_CHANGE
+  USAGE_REPORT
+}

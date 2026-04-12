@@ -1,0 +1,83 @@
+// ─────────────────────────────────────────────
+//  Tenant / Multi-Tenancy
+// ─────────────────────────────────────────────
+
+model Tenant {
+  id              String         @id @default(uuid())
+  name            String
+  slug            String         @unique
+  status          TenantStatus   @default(TRIAL)
+  logoUrl         String?
+  primaryColor    String?
+  customDomain    String?        @unique
+
+  // Billing info
+  billingEmail     String?
+  billingAddress   String?
+  billingCity      String?
+  billingState     String?
+  billingPostcode  String?
+  billingCountry   String?
+  taxId            String?
+
+  // Payment gateway config (encrypted)
+  stripeAccountId       String?
+  razorpayKeyId         String?
+  razorpayKeySecret     String?
+
+  // Platform-level subscription (how tenant pays us)
+  platformSubscriptionId String? @unique
+  platformSubscription   Subscription? @relation("PlatformTenantSubscription", fields: [platformSubscriptionId], references: [id])
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  members          TenantMember[]
+  products         Product[]
+  plans            Plan[]
+  customers        Customer[]
+  subscriptions    Subscription[] @relation("TenantSubscriptions")
+  licenseKeys      LicenseKey[]
+  invoices         Invoice[]
+  payments         Payment[]
+  usageEvents      UsageEvent[]
+  usageAggregates  UsageAggregate[]
+  webhookEndpoints WebhookEndpoint[]
+  auditLogs        AuditLog[]
+  apiKeys          ApiKey[]
+  signingKeys      TenantSigningKey[]
+
+  @@index([slug])
+  @@index([status])
+  @@map("tenants")
+}
+
+model TenantMember {
+  id          String       @id @default(uuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role        PlatformRole @default(TENANT_MEMBER)
+  joinedAt    DateTime     @default(now())
+
+  @@unique([userId, tenantId])
+  @@index([userId])
+  @@index([tenantId])
+  @@map("tenant_members")
+}
+
+model TenantSigningKey {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  tenant              Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  version             Int      @default(1)
+  publicKeyPem        String   @db.Text
+  encryptedPrivateKey String   @db.Text
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+
+  @@unique([tenantId, version])
+  @@index([tenantId])
+  @@map("tenant_signing_keys")
+}

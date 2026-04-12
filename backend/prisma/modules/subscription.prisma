@@ -1,0 +1,63 @@
+// ─────────────────────────────────────────────
+//  Subscriptions
+// ─────────────────────────────────────────────
+
+model Subscription {
+  id                    String             @id @default(uuid())
+  tenantId              String
+  tenant                Tenant             @relation("TenantSubscriptions", fields: [tenantId], references: [id], onDelete: Cascade)
+  customerId            String?
+  customer              Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  planId                String
+  plan                  Plan               @relation(fields: [planId], references: [id])
+
+  status                SubscriptionStatus @default(TRIALING)
+
+  currentPeriodStart    DateTime
+  currentPeriodEnd      DateTime
+  trialEnd              DateTime?
+
+  cancelAtPeriodEnd     Boolean            @default(false)
+  canceledAt            DateTime?
+  cancelReason          String?
+
+  stripeSubscriptionId  String?            @unique
+  razorpaySubscriptionId String?           @unique
+
+  quantity              Int                @default(1)
+  metadata              Json?
+
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  // Inverse for platform tenant subscription
+  platformTenant        Tenant?            @relation("PlatformTenantSubscription")
+
+  items                 SubscriptionItem[]
+  invoices              Invoice[]
+
+  @@index([tenantId])
+  @@index([customerId])
+  @@index([planId])
+  @@index([status])
+  @@index([currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+model SubscriptionItem {
+  id                String         @id @default(uuid())
+  subscriptionId    String
+  subscription      Subscription   @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  priceComponentId  String
+  priceComponent    PriceComponent @relation(fields: [priceComponentId], references: [id])
+
+  quantity          Int            @default(1)
+  currentUsage      Int            @default(0)
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([subscriptionId, priceComponentId])
+  @@index([subscriptionId])
+  @@map("subscription_items")
+}

@@ -1,0 +1,50 @@
+// ─────────────────────────────────────────────
+//  Products & Features
+// ─────────────────────────────────────────────
+
+model Product {
+  id          String         @id @default(uuid())
+  tenantId    String
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String
+  slug        String
+  description String?
+  status      ProductStatus  @default(DRAFT)
+  metadata    Json?
+
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  features    Feature[]
+  plans       Plan[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@map("products")
+}
+
+model Feature {
+  id          String          @id @default(uuid())
+  productId   String
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  key         String
+  name        String
+  description String?
+  type        FeatureType     @default(BOOLEAN)
+  unitLabel   String?
+  resetCycle  UsageResetCycle @default(NONE)
+  metadata    Json?
+
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  planEntitlements PlanEntitlement[]
+  usageEvents      UsageEvent[]
+  usageAggregates  UsageAggregate[]
+
+  @@unique([productId, key])
+  @@index([productId])
+  @@map("features")
+}

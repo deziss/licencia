@@ -1,0 +1,29 @@
+FROM node:18-alpine AS base
+WORKDIR /app
+
+# Production dependencies only
+FROM base AS deps
+COPY package.json package-lock.json* ./
+RUN npm ci --omit=dev
+
+# Full install + build
+FROM base AS build
+COPY package.json package-lock.json* ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Final production image
+FROM base AS production
+ENV NODE_ENV=production
+
+COPY --from=deps /app/node_modules ./node_modules
+# Copy prisma CLI from build (it's a devDep; needed for migrate deploy at startup)
+COPY --from=build /app/node_modules/prisma ./node_modules/prisma
+COPY --from=build /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+COPY --from=build /app/package.json ./
+
+EXPOSE 3000
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/main"]
