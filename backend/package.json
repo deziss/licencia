@@ -9,7 +9,7 @@
     "schema:build": "node prisma/build-schema.js",
     "prisma:generate": "npm run schema:build && prisma generate",
     "prisma:migrate": "npm run schema:build && prisma migrate dev",
-    "build": "npm run schema:build && nest build",
+    "build": "npm run schema:build && prisma generate && nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",
