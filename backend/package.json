@@ -5,6 +5,9 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "schema:build": "node prisma/build-schema.js",
     "prisma:generate": "npm run schema:build && prisma generate",
