@@ -12,15 +12,15 @@
       @page-change="onPage"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">Payment History</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Payment History</h2>
       </template>
       <template #default="{ row }">
-        <td class="px-6 py-3 text-sm font-mono text-gray-500">{{ (row as Payment).invoice?.invoiceNumber }}</td>
-        <td class="px-6 py-3 text-sm font-semibold text-gray-900">{{ formatCurrency((row as Payment).amount) }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as Payment).gateway }}</td>
+        <td class="px-6 py-3 text-sm font-mono text-gray-500 dark:text-gray-400">{{ (row as Payment).invoice?.invoiceNumber }}</td>
+        <td class="px-6 py-3 text-sm font-semibold text-gray-900 dark:text-white">{{ formatCurrency((row as Payment).amount) }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as Payment).gateway }}</td>
         <td class="px-6 py-3"><StatusBadge :status="(row as Payment).status" /></td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as Payment).attemptCount }} attempt(s)</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate((row as Payment).createdAt) }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as Payment).attemptCount }} attempt(s)</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate((row as Payment).createdAt) }}</td>
       </template>
     </DataTable>
   </div>

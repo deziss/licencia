@@ -55,4 +55,11 @@ export class WebhooksController {
   sendTest(@Param('id') id: string, @CurrentUser() user: any) {
     return this.svc.sendTest(id, user.tenantId);
   }
+
+  @Post('deliveries/:id/replay')
+  @HttpCode(HttpStatus.OK)
+  @Roles(PlatformRole.TENANT_ADMIN)
+  replayDelivery(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.svc.replayDelivery(id, user.tenantId);
+  }
 }

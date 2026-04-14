@@ -27,8 +27,9 @@ export class ProductsController {
 
   @Get()
   @Roles(PlatformRole.TENANT_MEMBER)
-  findAll(@CurrentUser() user: any) {
-    return this.svc.findAll(user.tenantId);
+  async findAll(@CurrentUser() user: any) {
+    const data = await this.svc.findAll(user.tenantId);
+    return { data, total: data.length };
   }
 
   @Get(':id')

@@ -31,4 +31,4 @@ COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/package.json ./
 
 EXPOSE 3000
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/main"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/src/main"]

@@ -42,39 +42,39 @@
 
     <!-- Recent invoices -->
     <div class="card">
-      <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-        <h2 class="text-base font-semibold text-gray-900">Recent Invoices</h2>
+      <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-6 py-4">
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Recent Invoices</h2>
         <RouterLink to="/invoices" class="text-sm text-brand-600 hover:underline">View all</RouterLink>
       </div>
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-100">
-          <thead class="bg-gray-50">
+        <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+          <thead class="bg-gray-50 dark:bg-gray-700/50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">#</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Customer</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Amount</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Date</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">#</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Customer</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Amount</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Date</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 bg-white">
+          <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
             <tr v-if="loadingInvoices">
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400">Loading…</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400 dark:text-gray-500">Loading…</td>
             </tr>
             <tr v-else-if="!recentInvoices.length">
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400">No invoices yet.</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400 dark:text-gray-500">No invoices yet.</td>
             </tr>
             <tr
               v-for="inv in recentInvoices"
               :key="inv.id"
-              class="cursor-pointer hover:bg-gray-50"
+              class="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50"
               @click="router.push(`/invoices/${inv.id}`)"
             >
-              <td class="px-6 py-3 text-sm font-mono text-gray-900">{{ inv.invoiceNumber }}</td>
-              <td class="px-6 py-3 text-sm text-gray-600">{{ inv.customer?.email }}</td>
-              <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ formatCurrency(inv.total) }}</td>
+              <td class="px-6 py-3 text-sm font-mono text-gray-900 dark:text-white">{{ inv.invoiceNumber }}</td>
+              <td class="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{{ inv.customer?.email }}</td>
+              <td class="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">{{ formatCurrency(inv.total) }}</td>
               <td class="px-6 py-3"><StatusBadge :status="inv.status" /></td>
-              <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate(inv.createdAt) }}</td>
+              <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate(inv.createdAt) }}</td>
             </tr>
           </tbody>
         </table>

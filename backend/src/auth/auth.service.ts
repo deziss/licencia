@@ -127,7 +127,8 @@ export class AuthService {
     return this.generateTokens(token.user, membership?.tenantId);
   }
 
-  async logout(refreshTokenRaw: string) {
+  async logout(refreshTokenRaw?: string) {
+    if (!refreshTokenRaw) return;
     const tokenHash = crypto
       .createHash('sha256')
       .update(refreshTokenRaw)
@@ -161,6 +162,7 @@ export class AuthService {
         scopes: dto.scopes || ['*'],
         rateLimit: dto.rateLimit || 1000,
         rateLimitWindow: dto.rateLimitWindow || 3600,
+        ...(dto.expiresAt ? { expiresAt: new Date(dto.expiresAt) } : {}),
       },
     });
 
@@ -183,6 +185,24 @@ export class AuthService {
       rateLimitWindow: apiKey.rateLimitWindow,
       createdAt: apiKey.createdAt,
     };
+  }
+
+  async listApiKeys(tenantId: string) {
+    return this.prisma.apiKey.findMany({
+      where: { tenantId },
+      select: {
+        id: true,
+        name: true,
+        keyPrefix: true,
+        scopes: true,
+        status: true,
+        rateLimit: true,
+        expiresAt: true,
+        lastUsedAt: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   async revokeApiKey(apiKeyId: string, userId: string, tenantId: string) {
@@ -251,6 +271,7 @@ export class AuthService {
         email: user.email,
         displayName: user.displayName,
         role: user.role,
+        tenantId,
       },
     };
   }

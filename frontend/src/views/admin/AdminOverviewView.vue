@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <h1 class="page-title">Platform Overview</h1>
 
-    <div v-if="loading" class="text-sm text-gray-400">Loading metrics…</div>
+    <div v-if="loading" class="text-sm text-gray-400 dark:text-gray-500">Loading metrics…</div>
 
     <template v-else-if="metrics">
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -14,7 +14,7 @@
 
       <!-- Infrastructure Health -->
       <div class="card p-6">
-        <h2 class="text-base font-semibold text-gray-900 mb-4">Infrastructure Health</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white mb-4">Infrastructure Health</h2>
         <div class="flex flex-wrap gap-4">
           <HealthIndicator label="Database" :healthy="metrics.health.database" />
           <HealthIndicator label="Redis" :healthy="metrics.health.redis" />
@@ -58,7 +58,7 @@ const HealthIndicator = defineComponent({
       h('span', {
         class: `h-2.5 w-2.5 rounded-full ${props.healthy ? 'bg-green-500' : 'bg-red-500'}`,
       }),
-      h('span', { class: 'text-gray-700' }, props.label),
+      h('span', { class: 'text-gray-700 dark:text-gray-300' }, props.label),
       h('span', {
         class: props.healthy ? 'text-green-600' : 'text-red-600',
       }, props.healthy ? 'OK' : 'DOWN'),

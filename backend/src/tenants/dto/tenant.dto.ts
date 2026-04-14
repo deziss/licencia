@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEmail, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsEmail, IsEnum, MinLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { PlatformRole } from '@prisma/client';
 
@@ -77,4 +77,28 @@ export class InviteMemberDto {
   @ApiProperty({ enum: PlatformRole })
   @IsEnum(PlatformRole)
   role: PlatformRole;
+}
+
+export class CreateInviteDto {
+  @ApiProperty()
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({ enum: [PlatformRole.TENANT_ADMIN, PlatformRole.TENANT_MEMBER], required: false })
+  @IsOptional()
+  @IsEnum(PlatformRole)
+  role?: PlatformRole;
+}
+
+export class AcceptInviteDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  displayName?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  password?: string;
 }

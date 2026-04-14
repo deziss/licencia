@@ -9,7 +9,7 @@ import { BillingCycle, PlanStatus, PriceModel } from '@prisma/client';
 export class CreatePlanDto {
   @ApiProperty() @IsString() productId: string;
   @ApiProperty() @IsString() name: string;
-  @ApiProperty() @IsString() slug: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() slug?: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() description?: string;
   @ApiProperty({ enum: BillingCycle }) @IsEnum(BillingCycle) billingCycle: BillingCycle;
   @ApiProperty() @IsNumber() @Min(0) basePrice: number;

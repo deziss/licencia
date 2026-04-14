@@ -3,11 +3,24 @@
 // All other files import from here.
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const pkg = require('../../../package.json') as {
-  name: string;
-  version: string;
-  description: string;
-};
+const path = require('path');
+// Walk up from this file to find package.json — works whether running from
+// src/ (ts-node) or dist/src/ (compiled output).
+function findPackageJson(): { name: string; version: string; description: string } {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const fs = require('fs');
+  let dir = __dirname;
+  for (let i = 0; i < 6; i++) {
+    const candidate = path.join(dir, 'package.json');
+    if (fs.existsSync(candidate)) {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      return require(candidate);
+    }
+    dir = path.dirname(dir);
+  }
+  return { name: 'licencia', version: '0.0.0', description: '' };
+}
+const pkg = findPackageJson();
 
 /** Human-readable product name shown in Swagger, logs, and emails */
 export const APP_NAME = 'Licencia';

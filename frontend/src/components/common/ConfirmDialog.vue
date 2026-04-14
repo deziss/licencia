@@ -1,6 +1,6 @@
 <template>
   <Modal :model-value="modelValue" :title="title" size="sm" @update:model-value="$emit('update:modelValue', $event)">
-    <p class="text-sm text-gray-600">{{ message }}</p>
+    <p class="text-sm text-gray-600 dark:text-gray-400">{{ message }}</p>
     <template #footer>
       <button class="btn-secondary" @click="$emit('update:modelValue', false)">Cancel</button>
       <button class="btn-danger" :disabled="loading" @click="confirm">

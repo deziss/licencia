@@ -4,6 +4,55 @@ All notable changes to Licencia are documented here.
 
 ---
 
+## [0.2.0] — 2026-04-14
+
+### Added
+
+#### Frontend (Vue 3)
+- Full Vue 3 + Vite SPA with Pinia, Vue Router 4, Tailwind CSS, Headless UI, Heroicons
+- Role-based routing: SUPERADMIN admin panel, TENANT_ADMIN dashboard, CUSTOMER portal
+- `AppLayout` sidebar with dynamic nav groups per role (`hasTenantContext` guard)
+- Admin panel: `AdminOverviewView` (platform metrics), `AdminTenantsView` (tenant list), `AdminTenantDetailView` (full tenant profile, member table, stat cards)
+- Tenant dashboard: Products, Plans, Customers, Subscriptions, Licenses, Usage, Billing (invoices + payments), Webhooks, API Keys, Audit Logs, Settings
+- Customer portal: licenses and subscriptions self-serve
+- Account views: profile, billing overview, plan upgrade/cancel, payment method management
+- Onboarding and invite-accept flows
+- Toast notification system, ConfirmDialog, DataTable, StatCard, StatusBadge, Modal common components
+- Dark mode with persisted preference
+
+#### Backend — New Modules
+- **AdminModule** — `GET /admin/metrics`, `GET /admin/users`, `GET /admin/users/:id`, `GET /admin/tenants/:id`, `GET /admin/tenants/:id/stats`; SUPERADMIN-only
+- **AccountModule** — tenant self-service: profile CRUD, billing details, plan upgrade with proration invoice, cancel/resume, pay invoice, set/remove payment method
+- **PortalModule** — customer self-serve: list own licenses, list own subscriptions, upgrade subscription
+- **MachinesModule** — list activations, get activation detail, force-deactivate (decrements `activationCount` in transaction)
+- **AuditModule** — paginated audit log with action/resource filters, scoped to tenant
+
+#### Backend — Service Enhancements
+- `AdminService.getTenantDetail()` — single-query tenant profile + members + parallel count aggregation
+- `AuthService.generateTokens()` — `tenantId` now included in the response `user` object (fixes TENANT_ADMIN sidebar)
+- `TenantsModule` — invite token flow (`InviteToken` model), email service integration
+- `BillingModule` — dunning service (`dunning.service.ts`) for subscription payment failure escalation
+- `SubscriptionsService` — improved proration on plan change
+
+#### Testing
+- Unit test suite reorganised under `backend/tests/`:
+  - `tests/unit/` — 13 flat spec files (Jest `modulePaths: ['src']` for clean imports)
+  - `tests/e2e/` — end-to-end specs (renamed from `test/`)
+- New spec files: `admin.service.spec.ts`, `admin.controller.spec.ts`, `auth.service.spec.ts` (expanded), `machines.service.spec.ts`, `portal.service.spec.ts`, `account.service.spec.ts`, `audit.controller.spec.ts`
+- `auth.service.spec.ts` — added 5 tests verifying `tenantId` propagation through `login()` and `refreshToken()`
+
+### Fixed
+- **TENANT_ADMIN sidebar not rendering** — `tenantId` was missing from the `user` object returned by `generateTokens()`; `hasTenantContext` computed was always `false`
+- `App.vue` — replaced JWT base64 decode workaround with `auth.fetchMe()` on mount to reliably sync `tenantId` from the server
+
+### Changed
+- `App.vue` — on authenticated mount, calls `fetchMe()` to keep stored user in sync with server state
+- `package.json` Jest config: `rootDir` changed to `.`, `testMatch` points to `tests/unit/`, `modulePaths` set to `['<rootDir>/src']`
+- `test:e2e` script updated to `./tests/e2e/jest-e2e.json`
+- NestJS route order: `GET /admin/tenants/:id` declared before `GET /admin/tenants/:id/stats` to prevent route shadowing
+
+---
+
 ## [0.1.0] — 2026-04-12
 
 ### Initial Release

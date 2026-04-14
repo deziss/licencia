@@ -56,14 +56,15 @@ export class LicensesService {
       metadata: { event: 'generated', type: dto.type },
     });
 
-    return { ...licenseKey, key }; // key shown once at creation
+    const keyPrefix = key.substring(0, 12); // e.g. "LIC-ABCDEFGH"
+    return { ...licenseKey, key, keyPrefix }; // key shown once at creation
   }
 
   async findAll(tenantId: string, customerId?: string) {
-    return this.prisma.licenseKey.findMany({
+    const rows = await this.prisma.licenseKey.findMany({
       where: { tenantId, ...(customerId ? { customerId } : {}) },
       select: {
-        id: true, fingerprint: true, type: true, status: true,
+        id: true, key: true, fingerprint: true, type: true, status: true,
         maxActivations: true, activationCount: true,
         validFrom: true, expiresAt: true, productId: true,
         customer: { select: { id: true, email: true, name: true } },
@@ -71,6 +72,11 @@ export class LicensesService {
       },
       orderBy: { createdAt: 'desc' },
     });
+    // Return first 12 chars of key as keyPrefix; never expose the full key
+    return rows.map(({ key, ...rest }) => ({
+      ...rest,
+      keyPrefix: key.substring(0, 12),
+    }));
   }
 
   async findOne(id: string, tenantId: string) {
@@ -82,9 +88,8 @@ export class LicensesService {
       },
     });
     if (!lic) throw new NotFoundException('License key not found');
-    // Never return the raw key after creation
-    const { key: _key, ...safe } = lic;
-    return safe;
+    // Tenant admins viewing their own license get the full key + prefix.
+    return { ...lic, keyPrefix: lic.key.substring(0, 12) };
   }
 
   async validate(dto: ValidateLicenseDto, tenantId?: string) {
@@ -203,6 +208,38 @@ export class LicensesService {
     });
 
     return { message: 'Deactivated' };
+  }
+
+  async deactivateById(licenseId: string, activationId: string, tenantId: string) {
+    const lic = await this.prisma.licenseKey.findFirst({ where: { id: licenseId, tenantId } });
+    if (!lic) throw new NotFoundException('License key not found');
+
+    const activation = await this.prisma.licenseActivation.findFirst({
+      where: { id: activationId, licenseKeyId: licenseId },
+    });
+    if (!activation) throw new NotFoundException('Activation not found');
+    if (activation.deactivatedAt) throw new BadRequestException('Activation already deactivated');
+
+    await this.prisma.$transaction([
+      this.prisma.licenseActivation.update({
+        where: { id: activationId },
+        data: { deactivatedAt: new Date() },
+      }),
+      this.prisma.licenseKey.update({
+        where: { id: licenseId },
+        data: { activationCount: { decrement: 1 } },
+      }),
+    ]);
+
+    await this.audit.log({
+      tenantId: lic.tenantId,
+      action: AuditAction.LICENSE_ACTIVATE,
+      resource: 'license_key',
+      resourceId: licenseId,
+      metadata: { event: 'deactivated', activationId },
+    });
+
+    return { message: 'Activation removed' };
   }
 
   async revoke(id: string, dto: RevokeLicenseDto, tenantId: string, userId: string) {

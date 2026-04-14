@@ -8,13 +8,30 @@ export interface Toast {
   duration?: number
 }
 
+function getInitialDarkMode(): boolean {
+  const stored = localStorage.getItem('theme')
+  if (stored) return stored === 'dark'
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+}
+
 export const useUiStore = defineStore('ui', () => {
   const sidebarOpen = ref(true)
   const toasts = ref<Toast[]>([])
   const loading = ref(false)
+  const darkMode = ref(getInitialDarkMode())
 
   function toggleSidebar() {
     sidebarOpen.value = !sidebarOpen.value
+  }
+
+  function toggleDarkMode() {
+    darkMode.value = !darkMode.value
+    localStorage.setItem('theme', darkMode.value ? 'dark' : 'light')
+    applyDarkClass()
+  }
+
+  function applyDarkClass() {
+    document.documentElement.classList.toggle('dark', darkMode.value)
   }
 
   function addToast(toast: Omit<Toast, 'id'>) {
@@ -31,5 +48,5 @@ export const useUiStore = defineStore('ui', () => {
     addToast({ message, type })
   }
 
-  return { sidebarOpen, toasts, loading, toggleSidebar, addToast, removeToast, toast }
+  return { sidebarOpen, toasts, loading, darkMode, toggleSidebar, toggleDarkMode, applyDarkClass, addToast, removeToast, toast }
 })

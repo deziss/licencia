@@ -1,78 +1,73 @@
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-3">
-      <RouterLink to="/customers" class="text-sm text-gray-500 hover:text-gray-700">← Customers</RouterLink>
-      <span class="text-gray-300">/</span>
+      <RouterLink to="/customers" class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">← Customers</RouterLink>
+      <span class="text-gray-300 dark:text-gray-600">/</span>
       <h1 class="page-title">{{ customer?.name ?? 'Loading…' }}</h1>
     </div>
 
-    <div v-if="loading" class="text-sm text-gray-400">Loading…</div>
+    <div v-if="loading" class="text-sm text-gray-400 dark:text-gray-500">Loading…</div>
 
     <template v-else-if="customer">
-      <!-- Header card -->
       <div class="card p-6 grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-        <div><p class="text-gray-500">Email</p><p class="font-medium">{{ customer.email }}</p></div>
-        <div><p class="text-gray-500">External ID</p><p class="font-mono">{{ customer.externalId || '—' }}</p></div>
-        <div><p class="text-gray-500">Joined</p><p>{{ formatDate(customer.createdAt) }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Email</p><p class="font-medium">{{ customer.email }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">External ID</p><p class="font-mono">{{ customer.externalId || '—' }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Joined</p><p>{{ formatDate(customer.createdAt) }}</p></div>
         <div class="flex items-end">
           <RouterLink :to="`/subscriptions?customerId=${customer.id}`" class="btn-primary text-sm">New Subscription</RouterLink>
         </div>
       </div>
 
-      <!-- Tabs -->
-      <div class="flex gap-1 border-b border-gray-200">
+      <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700">
         <button
           v-for="t in tabs"
           :key="t"
           class="px-4 py-2 text-sm font-medium transition-colors border-b-2"
-          :class="activeTab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+          :class="activeTab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'"
           @click="activeTab = t; loadTab(t)"
         >
           {{ t }}
         </button>
       </div>
 
-      <!-- Subscriptions -->
       <div v-if="activeTab === 'Subscriptions'">
-        <div v-if="!subs.length" class="card p-8 text-center text-sm text-gray-400">No subscriptions.</div>
+        <div v-if="!subs.length" class="card p-8 text-center text-sm text-gray-400 dark:text-gray-500">No subscriptions.</div>
         <div v-else class="space-y-3">
           <div v-for="s in subs" :key="s.id" class="card p-4 flex items-center justify-between">
             <div>
               <p class="text-sm font-medium">{{ s.plan?.name }}</p>
-              <p class="text-xs text-gray-500">{{ s.plan?.billingCycle }} · Renews {{ formatDate(s.currentPeriodEnd) }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{{ s.plan?.billingCycle }} · Renews {{ formatDate(s.currentPeriodEnd) }}</p>
             </div>
             <StatusBadge :status="s.status" />
           </div>
         </div>
       </div>
 
-      <!-- Licenses -->
       <div v-if="activeTab === 'Licenses'">
-        <div v-if="!licenses.length" class="card p-8 text-center text-sm text-gray-400">No licenses.</div>
+        <div v-if="!licenses.length" class="card p-8 text-center text-sm text-gray-400 dark:text-gray-500">No licenses.</div>
         <div v-else class="space-y-3">
           <div v-for="l in licenses" :key="l.id" class="card p-4 flex items-center justify-between">
             <div>
               <p class="text-sm font-mono font-medium">{{ l.keyPrefix }}…</p>
-              <p class="text-xs text-gray-500">{{ l.type }} · {{ l.activationCount }}/{{ l.maxActivations }} activations</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{{ l.type }} · {{ l.activationCount }}/{{ l.maxActivations }} activations</p>
             </div>
             <StatusBadge :status="l.status" />
           </div>
         </div>
       </div>
 
-      <!-- Invoices -->
       <div v-if="activeTab === 'Invoices'">
-        <div v-if="!invoices.length" class="card p-8 text-center text-sm text-gray-400">No invoices.</div>
+        <div v-if="!invoices.length" class="card p-8 text-center text-sm text-gray-400 dark:text-gray-500">No invoices.</div>
         <div v-else class="space-y-3">
           <div
             v-for="inv in invoices"
             :key="inv.id"
-            class="card p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+            class="card p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50"
             @click="router.push(`/invoices/${inv.id}`)"
           >
             <div>
               <p class="text-sm font-mono font-medium">{{ inv.invoiceNumber }}</p>
-              <p class="text-xs text-gray-500">{{ formatDate(inv.createdAt) }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{{ formatDate(inv.createdAt) }}</p>
             </div>
             <div class="flex items-center gap-3">
               <span class="text-sm font-semibold">{{ formatCurrency(inv.total) }}</span>

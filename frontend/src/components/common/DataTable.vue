@@ -1,7 +1,7 @@
 <template>
   <div class="card overflow-hidden">
     <!-- Header with optional search -->
-    <div v-if="$slots.header || searchable" class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+    <div v-if="$slots.header || searchable" class="flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700">
       <slot name="header" />
       <div v-if="searchable" class="relative">
         <MagnifyingGlassIcon class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -17,34 +17,34 @@
 
     <!-- Table -->
     <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-100">
-        <thead class="bg-gray-50">
+      <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-700/50">
           <tr>
             <th
               v-for="col in columns"
               :key="col.key"
               scope="col"
-              class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
+              class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400"
             >
               {{ col.label }}
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 bg-white">
+        <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-700 dark:bg-gray-800">
           <tr v-if="loading">
-            <td :colspan="columns.length" class="px-6 py-10 text-center text-sm text-gray-400">
+            <td :colspan="columns.length" class="px-6 py-10 text-center text-sm text-gray-400 dark:text-gray-500">
               Loading…
             </td>
           </tr>
           <tr v-else-if="!rows.length">
-            <td :colspan="columns.length" class="px-6 py-10 text-center text-sm text-gray-400">
+            <td :colspan="columns.length" class="px-6 py-10 text-center text-sm text-gray-400 dark:text-gray-500">
               No records found.
             </td>
           </tr>
           <tr
             v-for="(row, i) in rows"
             :key="i"
-            class="hover:bg-gray-50 transition-colors"
+            class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
             :class="{ 'cursor-pointer': clickable }"
             @click="clickable && $emit('row-click', row)"
           >
@@ -55,8 +55,8 @@
     </div>
 
     <!-- Pagination -->
-    <div v-if="(total ?? 0) > 0" class="flex items-center justify-between border-t border-gray-100 px-6 py-3">
-      <p class="text-sm text-gray-500">
+    <div v-if="(total ?? 0) > 0" class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 px-6 py-3">
+      <p class="text-sm text-gray-500 dark:text-gray-400">
         Showing {{ ((page ?? 1) - 1) * (limit ?? 20) + 1 }}–{{ Math.min((page ?? 1) * (limit ?? 20), total ?? 0) }} of {{ total ?? 0 }}
       </p>
       <div class="flex gap-2">

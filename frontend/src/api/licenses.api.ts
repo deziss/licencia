@@ -1,5 +1,5 @@
 import apiClient from './client'
-import type { LicenseKey, LicenseActivation, PaginatedResponse, PaginationParams } from '@/types'
+import type { LicenseKey, PaginatedResponse, PaginationParams } from '@/types'
 
 export const licensesApi = {
   list: (params?: PaginationParams & { customerId?: string; status?: string }) =>
@@ -11,16 +11,13 @@ export const licensesApi = {
     maxActivations?: number
     expiresAt?: string
     entitlements?: Record<string, unknown>
-  }) => apiClient.post<LicenseKey>('/licenses/generate', data),
+  }) => apiClient.post<LicenseKey>('/licenses', data),
 
   get: (id: string) =>
     apiClient.get<LicenseKey>(`/licenses/${id}`),
 
   revoke: (id: string) =>
     apiClient.post<LicenseKey>(`/licenses/${id}/revoke`),
-
-  listActivations: (id: string) =>
-    apiClient.get<LicenseActivation[]>(`/licenses/${id}/activations`),
 
   deactivate: (licenseId: string, activationId: string) =>
     apiClient.delete(`/licenses/${licenseId}/activations/${activationId}`),

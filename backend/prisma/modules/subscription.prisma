@@ -21,6 +21,9 @@ model Subscription {
   canceledAt            DateTime?
   cancelReason          String?
 
+  pastDueAt             DateTime?
+  dunningAttemptCount   Int                @default(0)
+
   stripeSubscriptionId  String?            @unique
   razorpaySubscriptionId String?           @unique
 

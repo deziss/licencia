@@ -1,26 +1,25 @@
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-3">
-      <RouterLink to="/subscriptions" class="text-sm text-gray-500 hover:text-gray-700">← Subscriptions</RouterLink>
-      <span class="text-gray-300">/</span>
+      <RouterLink to="/subscriptions" class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">← Subscriptions</RouterLink>
+      <span class="text-gray-300 dark:text-gray-600">/</span>
       <h1 class="page-title">Subscription</h1>
       <StatusBadge v-if="sub" :status="sub.status" />
     </div>
 
-    <div v-if="loading" class="text-sm text-gray-400">Loading…</div>
+    <div v-if="loading" class="text-sm text-gray-400 dark:text-gray-500">Loading…</div>
 
     <template v-else-if="sub">
       <div class="card p-6 grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-        <div><p class="text-gray-500">Customer</p><p class="font-medium">{{ sub.customer?.email }}</p></div>
-        <div><p class="text-gray-500">Plan</p><p class="font-medium">{{ sub.plan?.name }}</p></div>
-        <div><p class="text-gray-500">Period Start</p><p>{{ formatDate(sub.currentPeriodStart) }}</p></div>
-        <div><p class="text-gray-500">Period End</p><p>{{ formatDate(sub.currentPeriodEnd) }}</p></div>
-        <div><p class="text-gray-500">Quantity</p><p>{{ sub.quantity }}</p></div>
-        <div><p class="text-gray-500">Trial End</p><p>{{ sub.trialEnd ? formatDate(sub.trialEnd) : '—' }}</p></div>
-        <div><p class="text-gray-500">Cancel at Period End</p><p>{{ sub.cancelAtPeriodEnd ? 'Yes' : 'No' }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Customer</p><p class="font-medium">{{ sub.customer?.email }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Plan</p><p class="font-medium">{{ sub.plan?.name }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Period Start</p><p>{{ formatDate(sub.currentPeriodStart) }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Period End</p><p>{{ formatDate(sub.currentPeriodEnd) }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Quantity</p><p>{{ sub.quantity }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Trial End</p><p>{{ sub.trialEnd ? formatDate(sub.trialEnd) : '—' }}</p></div>
+        <div><p class="text-gray-500 dark:text-gray-400">Cancel at Period End</p><p>{{ sub.cancelAtPeriodEnd ? 'Yes' : 'No' }}</p></div>
       </div>
 
-      <!-- Actions -->
       <div class="flex flex-wrap gap-3">
         <button
           v-if="['ACTIVE', 'TRIALING'].includes(sub.status)"
@@ -53,7 +52,6 @@
       </div>
     </template>
 
-    <!-- Change Plan Modal -->
     <Modal v-model="showChangePlan" title="Change Plan">
       <form class="space-y-4">
         <label class="label">New Plan</label>
@@ -67,10 +65,9 @@
       </template>
     </Modal>
 
-    <!-- Cancel Modal -->
     <Modal v-model="showCancel" title="Cancel Subscription" size="sm">
       <div class="space-y-3">
-        <p class="text-sm text-gray-600">How would you like to cancel?</p>
+        <p class="text-sm text-gray-600 dark:text-gray-400">How would you like to cancel?</p>
         <label class="flex items-center gap-2 cursor-pointer">
           <input v-model="cancelImmediate" type="radio" :value="false" />
           <span class="text-sm">At period end ({{ sub ? formatDate(sub.currentPeriodEnd) : '' }})</span>

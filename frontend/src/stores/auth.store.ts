@@ -10,8 +10,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!accessToken.value && !!user.value)
   const isSuperAdmin = computed(() => user.value?.role === 'SUPERADMIN')
-  const isTenantAdmin = computed(() =>
-    user.value?.role === 'TENANT_ADMIN' || user.value?.role === 'SUPERADMIN',
+  const isTenantAdmin = computed(
+    () => user.value?.role === 'TENANT_ADMIN' || user.value?.role === 'SUPERADMIN',
+  )
+  // True only when the user actually belongs to a tenant (has tenantId in JWT/profile).
+  // SUPERADMIN with no tenant membership → false. Used to gate workspace UI.
+  const hasTenantContext = computed(
+    () => !!(user.value?.tenantId) && (user.value?.role === 'TENANT_ADMIN' || user.value?.role === 'TENANT_MEMBER'),
   )
 
   function persist(tokens: { accessToken: string; refreshToken: string }, userData: User) {
@@ -23,6 +28,20 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('user', JSON.stringify(userData))
   }
 
+  function updateTokens(newAccess: string, newRefresh: string) {
+    accessToken.value = newAccess
+    refreshToken.value = newRefresh
+    localStorage.setItem('accessToken', newAccess)
+    localStorage.setItem('refreshToken', newRefresh)
+  }
+
+  // Called after tenant creation to unlock tenant routes without a re-login
+  function setUserRole(role: PlatformRole) {
+    if (!user.value) return
+    user.value = { ...user.value, role }
+    localStorage.setItem('user', JSON.stringify(user.value))
+  }
+
   async function login(email: string, password: string) {
     const { data } = await authApi.login(email, password)
     persist({ accessToken: data.accessToken, refreshToken: data.refreshToken }, data.user)
@@ -31,7 +50,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     try {
-      await authApi.logout()
+      await authApi.logout(refreshToken.value ?? undefined)
     } catch {
       // ignore
     } finally {
@@ -68,10 +87,14 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     isSuperAdmin,
     isTenantAdmin,
+    hasTenantContext,
     login,
     logout,
     fetchMe,
     clear,
     hasRole,
+    persist,
+    setUserRole,
+    updateTokens,
   }
 })

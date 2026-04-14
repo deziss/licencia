@@ -3,6 +3,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../common/services/audit.service';
+import { BillingService } from '../billing/billing.service';
 import { AuditAction, SubscriptionStatus } from '@prisma/client';
 import {
   CreateSubscriptionDto, ChangePlanDto, CancelSubscriptionDto,
@@ -13,14 +14,15 @@ export class SubscriptionsService {
   constructor(
     private prisma: PrismaService,
     private audit: AuditService,
+    private billing: BillingService,
   ) {}
 
   async create(dto: CreateSubscriptionDto, tenantId: string, userId: string) {
     const plan = await this.prisma.plan.findFirst({
-      where: { id: dto.planId, tenantId, status: 'ACTIVE' },
+      where: { id: dto.planId, tenantId },
       include: { priceComponents: true },
     });
-    if (!plan) throw new NotFoundException('Plan not found or not active');
+    if (!plan) throw new NotFoundException('Plan not found');
 
     const customer = await this.prisma.customer.findFirst({
       where: { id: dto.customerId, tenantId },
@@ -128,6 +130,16 @@ export class SubscriptionsService {
         },
       },
     });
+
+    if (prorationAmount > 0 && sub.customerId) {
+        await this.billing.generateProrationInvoice(
+            tenantId, 
+            sub.customerId, 
+            id, 
+            prorationAmount, 
+            `Proration charge for upgrade to ${newPlan.name}`
+        );
+    }
 
     await this.audit.log({
       userId, tenantId,

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { RegisterDto, LoginDto, RefreshTokenDto, CreateApiKeyDto } from './dto/auth.dto';
+import { RegisterDto, LoginDto, RefreshTokenDto, LogoutDto, CreateApiKeyDto } from './dto/auth.dto';
 import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { MultiAuthGuard } from './guards/multi-auth.guard';
@@ -45,7 +45,7 @@ export class AuthController {
   @UseGuards(MultiAuthGuard)
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  async logout(@Body() dto: RefreshTokenDto) {
+  async logout(@Body() dto: LogoutDto) {
     await this.authService.logout(dto.refreshToken);
     return { message: 'Logged out' };
   }

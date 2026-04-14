@@ -19,13 +19,13 @@
       @row-click="(r) => router.push(`/plans/${(r as Plan).id}`)"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">All Plans</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">All Plans</h2>
       </template>
       <template #default="{ row }">
-        <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ (row as Plan).name }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as Plan).product?.name ?? '—' }}</td>
-        <td class="px-6 py-3 text-sm text-gray-700">{{ formatCurrency((row as Plan).basePrice) }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as Plan).billingCycle }}</td>
+        <td class="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">{{ (row as Plan).name }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as Plan).product?.name ?? '—' }}</td>
+        <td class="px-6 py-3 text-sm text-gray-700 dark:text-gray-300">{{ formatCurrency((row as Plan).basePrice) }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as Plan).billingCycle }}</td>
         <td class="px-6 py-3"><StatusBadge :status="(row as Plan).status" /></td>
       </template>
     </DataTable>

@@ -1,12 +1,30 @@
 import apiClient from './client'
-import type { PlatformMetrics, AuditLog, ApiKey, PaginatedResponse, PaginationParams } from '@/types'
+import type {
+  PlatformMetrics, AuditLog, ApiKey, AdminUser, TenantStats, TenantDetail,
+  PaginatedResponse, PaginationParams, PlatformRole, UserStatus,
+} from '@/types'
+
+export interface ListAdminUsersParams extends PaginationParams {
+  role?: PlatformRole
+  status?: UserStatus
+  tenantId?: string
+}
 
 export const adminApi = {
   getPlatformMetrics: () =>
     apiClient.get<PlatformMetrics>('/admin/metrics'),
 
+  listUsers: (params?: ListAdminUsersParams) =>
+    apiClient.get<PaginatedResponse<AdminUser>>('/admin/users', { params }),
+
+  getUser: (id: string) =>
+    apiClient.get<AdminUser>(`/admin/users/${id}`),
+
+  getTenantDetail: (id: string) =>
+    apiClient.get<TenantDetail>(`/admin/tenants/${id}`),
+
   getTenantStats: (tenantId: string) =>
-    apiClient.get(`/admin/tenants/${tenantId}/stats`),
+    apiClient.get<TenantStats>(`/admin/tenants/${tenantId}/stats`),
 
   listApiKeys: (params?: PaginationParams) =>
     apiClient.get<PaginatedResponse<ApiKey>>('/api-keys', { params }),

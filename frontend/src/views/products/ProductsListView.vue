@@ -19,13 +19,13 @@
       @row-click="(r) => router.push(`/products/${(r as Product).id}`)"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">All Products</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">All Products</h2>
       </template>
       <template #default="{ row }">
-        <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ (row as Product).name }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500 font-mono">{{ (row as Product).slug }}</td>
+        <td class="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">{{ (row as Product).name }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400 font-mono">{{ (row as Product).slug }}</td>
         <td class="px-6 py-3"><StatusBadge :status="(row as Product).status" /></td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate((row as Product).createdAt) }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate((row as Product).createdAt) }}</td>
         <td class="px-6 py-3">
           <button class="text-xs text-red-500 hover:underline" @click.stop="confirmDelete((row as Product))">Delete</button>
         </td>

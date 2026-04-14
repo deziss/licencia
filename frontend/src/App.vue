@@ -24,8 +24,26 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { useUiStore } from '@/stores/ui.store'
+import { useAuthStore } from '@/stores/auth.store'
+
 const ui = useUiStore()
+const auth = useAuthStore()
+
+onMounted(async () => {
+  // Apply persisted dark mode class immediately
+  ui.applyDarkClass()
+
+  // Sync the user object from the server on every app mount so tenantId,
+  // role, and status always reflect the current DB state.
+  if (!auth.isAuthenticated) return
+  try {
+    await auth.fetchMe()
+  } catch {
+    // Token expired or invalid — let the router guard redirect to /login
+  }
+})
 </script>
 
 <style>

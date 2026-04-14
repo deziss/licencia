@@ -1,13 +1,13 @@
 <template>
   <div class="space-y-6">
     <div class="flex items-center gap-3">
-      <RouterLink to="/webhooks" class="text-sm text-gray-500 hover:text-gray-700">← Webhooks</RouterLink>
-      <span class="text-gray-300">/</span>
+      <RouterLink to="/webhooks" class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">← Webhooks</RouterLink>
+      <span class="text-gray-300 dark:text-gray-600">/</span>
       <h1 class="page-title truncate max-w-xl">{{ endpoint?.url ?? 'Loading…' }}</h1>
       <StatusBadge v-if="endpoint" :status="endpoint.isActive ? 'ACTIVE' : 'DISABLED'" />
     </div>
 
-    <div v-if="loading" class="text-sm text-gray-400">Loading…</div>
+    <div v-if="loading" class="text-sm text-gray-400 dark:text-gray-500">Loading…</div>
 
     <template v-else-if="endpoint">
       <!-- Actions -->
@@ -23,7 +23,7 @@
           <span
             v-for="evt in endpoint.events"
             :key="evt"
-            class="rounded bg-brand-50 px-2.5 py-1 text-xs font-mono text-brand-700"
+            class="rounded bg-brand-50 dark:bg-brand-900/30 px-2.5 py-1 text-xs font-mono text-brand-700 dark:text-brand-300"
           >
             {{ evt }}
           </span>
@@ -32,31 +32,31 @@
 
       <!-- Deliveries -->
       <div class="card overflow-hidden">
-        <div class="border-b border-gray-100 px-6 py-4">
+        <div class="border-b border-gray-100 dark:border-gray-700 px-6 py-4">
           <h2 class="text-base font-semibold">Recent Deliveries</h2>
         </div>
-        <table class="min-w-full divide-y divide-gray-100">
-          <thead class="bg-gray-50">
+        <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+          <thead class="bg-gray-50 dark:bg-gray-700/50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Event</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Status</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">HTTP</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Attempts</th>
-              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Date</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Event</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">HTTP</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Attempts</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Date</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 bg-white">
+          <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
             <tr v-if="!deliveries.length">
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400">No deliveries yet.</td>
+              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400 dark:text-gray-500">No deliveries yet.</td>
             </tr>
             <tr v-for="d in deliveries" :key="d.id">
-              <td class="px-6 py-3 text-xs font-mono text-gray-700">{{ d.event }}</td>
+              <td class="px-6 py-3 text-xs font-mono text-gray-700 dark:text-gray-300">{{ d.event }}</td>
               <td class="px-6 py-3"><StatusBadge :status="d.success ? 'ACTIVE' : 'FAILED'" /></td>
               <td class="px-6 py-3 text-sm" :class="d.responseStatus && d.responseStatus < 300 ? 'text-green-600' : 'text-red-600'">
                 {{ d.responseStatus ?? '—' }}
               </td>
-              <td class="px-6 py-3 text-sm text-gray-500">{{ d.attempts }}</td>
-              <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate(d.createdAt) }}</td>
+              <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ d.attempts }}</td>
+              <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate(d.createdAt) }}</td>
             </tr>
           </tbody>
         </table>

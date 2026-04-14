@@ -3,12 +3,12 @@
     <h1 class="page-title">Settings</h1>
 
     <!-- Tabs -->
-    <div class="flex gap-1 border-b border-gray-200">
+    <div class="flex gap-1 border-b border-gray-200 dark:border-gray-700">
       <button
         v-for="t in tabs"
         :key="t"
         class="px-4 py-2 text-sm font-medium transition-colors border-b-2"
-        :class="activeTab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+        :class="activeTab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'"
         @click="activeTab = t"
       >
         {{ t }}
@@ -20,13 +20,13 @@
       <h2 class="text-base font-semibold">Tenant Info</h2>
       <div v-if="tenant.currentTenant" class="space-y-4">
         <div class="grid grid-cols-2 gap-4 text-sm">
-          <div><p class="text-gray-500">Name</p><p class="font-medium">{{ tenant.currentTenant.name }}</p></div>
-          <div><p class="text-gray-500">Slug</p><p class="font-mono">{{ tenant.currentTenant.slug }}</p></div>
-          <div><p class="text-gray-500">Billing Email</p><p>{{ tenant.currentTenant.billingEmail }}</p></div>
-          <div><p class="text-gray-500">Status</p><StatusBadge :status="tenant.currentTenant.status" /></div>
+          <div><p class="text-gray-500 dark:text-gray-400">Name</p><p class="font-medium">{{ tenant.currentTenant.name }}</p></div>
+          <div><p class="text-gray-500 dark:text-gray-400">Slug</p><p class="font-mono">{{ tenant.currentTenant.slug }}</p></div>
+          <div><p class="text-gray-500 dark:text-gray-400">Billing Email</p><p>{{ tenant.currentTenant.billingEmail }}</p></div>
+          <div><p class="text-gray-500 dark:text-gray-400">Status</p><StatusBadge :status="tenant.currentTenant.status" /></div>
         </div>
       </div>
-      <div v-else class="text-sm text-gray-400">No tenant context loaded. Log in as TENANT_ADMIN.</div>
+      <div v-else class="text-sm text-gray-400 dark:text-gray-500">No tenant context loaded. Log in as TENANT_ADMIN.</div>
     </div>
 
     <!-- Payment Gateways -->
@@ -60,30 +60,30 @@
 
     <!-- Members -->
     <div v-if="activeTab === 'Members'" class="card overflow-hidden">
-      <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+      <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-6 py-4">
         <h2 class="text-base font-semibold">Team Members</h2>
         <button class="btn-primary text-sm" @click="showInvite = true">+ Invite Member</button>
       </div>
-      <table class="min-w-full divide-y divide-gray-100">
-        <thead class="bg-gray-50">
+      <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+        <thead class="bg-gray-50 dark:bg-gray-700/50">
           <tr>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Member</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500">Role</th>
-            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500"></th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Member</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Role</th>
+            <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400"></th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 bg-white">
+        <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
           <tr v-if="!members.length">
-            <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-400">No members.</td>
+            <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-400 dark:text-gray-500">No members.</td>
           </tr>
           <tr v-for="m in members" :key="m.id">
             <td class="px-6 py-3">
-              <p class="text-sm font-medium">{{ m.user.name || m.user.email }}</p>
-              <p class="text-xs text-gray-400">{{ m.user.email }}</p>
+              <p class="text-sm font-medium">{{ (m.user as any).displayName || m.user.email }}</p>
+              <p class="text-xs text-gray-400 dark:text-gray-500">{{ m.user.email }}</p>
             </td>
-            <td class="px-6 py-3 text-sm text-gray-600">{{ m.role }}</td>
+            <td class="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{{ m.role }}</td>
             <td class="px-6 py-3">
-              <button class="text-xs text-red-500 hover:underline" @click="removeMember(m.userId)">Remove</button>
+              <button class="text-xs text-red-500 hover:underline" @click="removeMember(m.id)">Remove</button>
             </td>
           </tr>
         </tbody>
@@ -92,22 +92,31 @@
 
     <!-- Invite Modal -->
     <Modal v-model="showInvite" title="Invite Team Member" size="sm">
-      <form class="space-y-4">
+      <form class="space-y-4" @submit.prevent="sendInvite">
         <div>
-          <label class="label">User ID</label>
-          <input v-model="inviteForm.userId" type="text" required class="input mt-1" placeholder="User UUID" />
+          <label class="label">Email address</label>
+          <input
+            v-model="inviteForm.email"
+            type="email"
+            required
+            class="input mt-1"
+            placeholder="colleague@company.com"
+          />
         </div>
         <div>
           <label class="label">Role</label>
           <select v-model="inviteForm.role" class="input mt-1">
-            <option value="TENANT_ADMIN">TENANT_ADMIN</option>
-            <option value="TENANT_MEMBER">TENANT_MEMBER</option>
+            <option value="TENANT_MEMBER">Member</option>
+            <option value="TENANT_ADMIN">Admin</option>
           </select>
         </div>
+        <p v-if="inviteError" class="text-sm text-red-600">{{ inviteError }}</p>
       </form>
       <template #footer>
         <button class="btn-secondary" @click="showInvite = false">Cancel</button>
-        <button class="btn-primary" @click="inviteMember">Add Member</button>
+        <button class="btn-primary" :disabled="inviting" @click="sendInvite">
+          {{ inviting ? 'Sending…' : 'Send Invitation' }}
+        </button>
       </template>
     </Modal>
   </div>
@@ -129,7 +138,9 @@ const tabs = ['General', 'Payment Gateways', 'Members']
 const activeTab = ref('General')
 const members = ref<TenantMember[]>([])
 const showInvite = ref(false)
-const inviteForm = reactive({ userId: '', role: 'TENANT_MEMBER' })
+const inviting = ref(false)
+const inviteError = ref('')
+const inviteForm = reactive({ email: '', role: 'TENANT_MEMBER' })
 const stripeForm = reactive({ accountId: '' })
 const razorpayForm = reactive({ keyId: '', keySecret: '' })
 
@@ -139,18 +150,28 @@ async function loadMembers() {
   members.value = Array.isArray(data) ? data : []
 }
 
-async function inviteMember() {
+async function sendInvite() {
   if (!tenant.currentTenant) return
-  await tenantsApi.addMember(tenant.currentTenant.id, inviteForm)
-  toast.success('Member added')
-  showInvite.value = false
-  inviteForm.userId = ''; inviteForm.role = 'TENANT_MEMBER'
-  loadMembers()
+  inviteError.value = ''
+  inviting.value = true
+  try {
+    await tenantsApi.createInvite(tenant.currentTenant.id, {
+      email: inviteForm.email,
+      role: inviteForm.role,
+    })
+    toast.success(`Invitation sent to ${inviteForm.email}`)
+    showInvite.value = false
+    inviteForm.email = ''; inviteForm.role = 'TENANT_MEMBER'
+  } catch (e: any) {
+    inviteError.value = e?.response?.data?.message ?? 'Failed to send invitation'
+  } finally {
+    inviting.value = false
+  }
 }
 
-async function removeMember(userId: string) {
+async function removeMember(memberId: string) {
   if (!tenant.currentTenant) return
-  await tenantsApi.removeMember(tenant.currentTenant.id, userId)
+  await tenantsApi.removeMember(tenant.currentTenant.id, memberId)
   toast.success('Member removed')
   loadMembers()
 }

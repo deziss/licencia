@@ -22,4 +22,7 @@ export const webhooksApi = {
 
   testEndpoint: (endpointId: string) =>
     apiClient.post(`/webhooks/${endpointId}/test`),
+
+  replayDelivery: (deliveryId: string) =>
+    apiClient.post(`/webhooks/deliveries/${deliveryId}/replay`),
 }

@@ -10,8 +10,10 @@ export class PlansService {
   constructor(private prisma: PrismaService) {}
 
   async create(dto: CreatePlanDto, tenantId: string) {
+    const slug = dto.slug || dto.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
     const exists = await this.prisma.plan.findUnique({
-      where: { tenantId_productId_slug: { tenantId, productId: dto.productId, slug: dto.slug } },
+      where: { tenantId_productId_slug: { tenantId, productId: dto.productId, slug } },
     });
     if (exists) throw new ConflictException('Plan slug already exists for this product');
 
@@ -20,13 +22,14 @@ export class PlansService {
         tenantId,
         productId: dto.productId,
         name: dto.name,
-        slug: dto.slug,
+        slug,
         description: dto.description,
         billingCycle: dto.billingCycle,
         basePrice: dto.basePrice,
         currency: dto.currency ?? 'USD',
         trialDays: dto.trialDays ?? 0,
         isPublic: dto.isPublic ?? true,
+        status: 'ACTIVE',
       },
     });
   }

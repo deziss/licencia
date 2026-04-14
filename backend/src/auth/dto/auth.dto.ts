@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength, IsOptional } from 'class-validator';
+import { IsEmail, IsString, MinLength, IsOptional, IsDateString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterDto {
@@ -33,6 +33,13 @@ export class RefreshTokenDto {
   refreshToken: string;
 }
 
+export class LogoutDto {
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  refreshToken?: string;
+}
+
 export class CreateApiKeyDto {
   @ApiProperty()
   @IsString()
@@ -50,4 +57,9 @@ export class CreateApiKeyDto {
   @ApiProperty({ required: false })
   @IsOptional()
   rateLimitWindow?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsDateString()
+  expiresAt?: string;
 }

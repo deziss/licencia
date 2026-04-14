@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen overflow-hidden bg-gray-50">
+  <div class="flex h-screen overflow-hidden bg-gray-50 dark:bg-gray-950">
     <Sidebar />
     <div class="flex flex-1 flex-col overflow-hidden">
       <TopBar>

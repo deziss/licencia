@@ -18,11 +18,12 @@
         <NavGroup v-if="ui.sidebarOpen" label="Platform" />
         <NavItem to="/admin" :icon="BuildingOfficeIcon" label="Overview" :collapsed="!ui.sidebarOpen" />
         <NavItem to="/admin/tenants" :icon="BuildingStorefrontIcon" label="Tenants" :collapsed="!ui.sidebarOpen" />
+        <NavItem to="/admin/users" :icon="UsersIcon" label="Users" :collapsed="!ui.sidebarOpen" />
         <div class="my-2 border-t border-gray-700" />
       </template>
 
-      <!-- Tenant section -->
-      <template v-if="auth.isTenantAdmin">
+      <!-- Tenant section — only when user actually belongs to a tenant -->
+      <template v-if="auth.hasTenantContext">
         <NavGroup v-if="ui.sidebarOpen" label="Workspace" />
         <NavItem to="/dashboard" :icon="HomeIcon" label="Dashboard" :collapsed="!ui.sidebarOpen" />
         <NavItem to="/products" :icon="CubeIcon" label="Products" :collapsed="!ui.sidebarOpen" />
@@ -33,6 +34,7 @@
         <div class="my-2 border-t border-gray-700" />
         <NavGroup v-if="ui.sidebarOpen" label="Monetization" />
         <NavItem to="/usage" :icon="ChartBarIcon" label="Usage" :collapsed="!ui.sidebarOpen" />
+        <NavItem to="/billing" :icon="PresentationChartBarIcon" label="Billing" :collapsed="!ui.sidebarOpen" />
         <NavItem to="/invoices" :icon="DocumentTextIcon" label="Invoices" :collapsed="!ui.sidebarOpen" />
         <NavItem to="/payments" :icon="CreditCardIcon" label="Payments" :collapsed="!ui.sidebarOpen" />
         <div class="my-2 border-t border-gray-700" />
@@ -45,8 +47,12 @@
     </nav>
 
     <!-- User -->
-    <div class="shrink-0 border-t border-gray-700 p-3">
-      <div class="flex items-center gap-3 cursor-pointer rounded-lg p-2 hover:bg-gray-800" @click="handleLogout">
+    <div class="shrink-0 border-t border-gray-700 p-3 space-y-1">
+      <!-- SUPERADMIN: no /account (they aren't a tenant customer) — show as non-interactive block -->
+      <div
+        v-if="auth.isSuperAdmin"
+        class="flex items-center gap-3 rounded-lg p-2"
+      >
         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-medium uppercase">
           {{ userInitials }}
         </div>
@@ -54,8 +60,31 @@
           <p class="truncate text-sm font-medium">{{ auth.user?.name || auth.user?.email }}</p>
           <p class="truncate text-xs text-gray-400">{{ auth.user?.role }}</p>
         </div>
-        <ArrowRightOnRectangleIcon v-if="ui.sidebarOpen" class="h-4 w-4 text-gray-400 shrink-0" />
       </div>
+      <!-- Tenant users: user info links to /account -->
+      <RouterLink
+        v-else
+        to="/account"
+        class="flex items-center gap-3 rounded-lg p-2 hover:bg-gray-800 transition-colors"
+        :title="ui.sidebarOpen ? '' : 'Account'"
+      >
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-medium uppercase">
+          {{ userInitials }}
+        </div>
+        <div v-if="ui.sidebarOpen" class="flex-1 min-w-0">
+          <p class="truncate text-sm font-medium">{{ auth.user?.name || auth.user?.email }}</p>
+          <p class="truncate text-xs text-gray-400">{{ auth.user?.role }}</p>
+        </div>
+      </RouterLink>
+      <button
+        class="w-full flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-white transition-colors"
+        :class="ui.sidebarOpen ? 'justify-start' : 'justify-center px-2'"
+        :title="ui.sidebarOpen ? '' : 'Sign out'"
+        @click="handleLogout"
+      >
+        <ArrowRightOnRectangleIcon class="h-4 w-4 shrink-0" />
+        <span v-if="ui.sidebarOpen">Sign out</span>
+      </button>
     </div>
   </div>
 </template>
@@ -68,6 +97,7 @@ import {
   KeyIcon, ChartBarIcon, DocumentTextIcon, CreditCardIcon, BoltIcon,
   CodeBracketIcon, ClipboardDocumentListIcon, Cog6ToothIcon,
   BuildingOfficeIcon, BuildingStorefrontIcon, ArrowRightOnRectangleIcon,
+  PresentationChartBarIcon,
 } from '@heroicons/vue/24/outline'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUiStore } from '@/stores/ui.store'

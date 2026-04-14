@@ -16,6 +16,21 @@ const routes: RouteRecordRaw[] = [
     meta: { public: true },
   },
 
+  // ── Invite — public, skip all guards ─────────────────────────────────────
+  {
+    path: '/invite',
+    name: 'invite',
+    component: () => import('@/views/auth/InviteView.vue'),
+    meta: { public: true },
+  },
+
+  // ── Onboarding — authenticated but no tenant yet ──────────────────────────
+  {
+    path: '/onboarding',
+    name: 'onboarding',
+    component: () => import('@/views/auth/OnboardingView.vue'),
+  },
+
   // ── App shell ─────────────────────────────────────────────────────────────
   {
     path: '/',
@@ -42,6 +57,18 @@ const routes: RouteRecordRaw[] = [
         path: 'admin/tenants',
         name: 'admin-tenants',
         component: () => import('@/views/admin/AdminTenantsView.vue'),
+        meta: { requireRole: 'SUPERADMIN' },
+      },
+      {
+        path: 'admin/tenants/:id',
+        name: 'admin-tenant-detail',
+        component: () => import('@/views/admin/AdminTenantDetailView.vue'),
+        meta: { requireRole: 'SUPERADMIN' },
+      },
+      {
+        path: 'admin/users',
+        name: 'admin-users',
+        component: () => import('@/views/admin/AdminUsersView.vue'),
         meta: { requireRole: 'SUPERADMIN' },
       },
 
@@ -125,6 +152,12 @@ const routes: RouteRecordRaw[] = [
 
       // ── Billing ───────────────────────────────────────────────────────────
       {
+        path: 'billing',
+        name: 'billing-overview',
+        component: () => import('@/views/billing/BillingOverviewView.vue'),
+        meta: { requireTenant: true },
+      },
+      {
         path: 'invoices',
         name: 'invoices',
         component: () => import('@/views/billing/InvoicesListView.vue'),
@@ -180,13 +213,35 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/settings/TenantSettingsView.vue'),
         meta: { requireTenant: true },
       },
+
+      // ── Account (tenant profile + platform billing) ──────────────────────
+      {
+        path: 'account',
+        name: 'account',
+        component: () => import('@/views/account/AccountView.vue'),
+        meta: { requireTenant: true },
+      },
+      {
+        path: 'account/billing/invoices/:id',
+        name: 'account-invoice',
+        component: () => import('@/views/account/AccountInvoiceView.vue'),
+        meta: { requireTenant: true },
+      },
     ],
   },
 
   // ── 404 ───────────────────────────────────────────────────────────────────
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/dashboard',
+    redirect: (_to) => {
+      // Send SUPERADMINs to /admin; everyone else to /dashboard.
+      const raw = localStorage.getItem('user')
+      try {
+        const u = raw ? JSON.parse(raw) : null
+        if (u?.role === 'SUPERADMIN') return '/admin'
+      } catch { /* ignore */ }
+      return '/dashboard'
+    },
   },
 ]
 
@@ -198,12 +253,25 @@ const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore()
 
-  // Allow public routes always
+  // Public routes always pass
   if (to.meta.public) return true
 
-  // Require authentication
+  // Must be authenticated
   if (!auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  // CUSTOMER with no tenant → must complete onboarding first
+  if (auth.user?.role === 'CUSTOMER' && to.name !== 'onboarding') {
+    return { name: 'onboarding' }
+  }
+
+  // SUPERADMIN has no tenant of their own — /account is tenant-customer-only UI
+  if (
+    auth.isSuperAdmin &&
+    (to.name === 'account' || to.name === 'account-invoice')
+  ) {
+    return { name: 'admin-overview' }
   }
 
   // Require SUPERADMIN
@@ -211,9 +279,10 @@ router.beforeEach((to) => {
     return { name: 'dashboard' }
   }
 
-  // Require tenant context (TENANT_ADMIN or SUPERADMIN acting as tenant)
-  if (to.meta.requireTenant && !auth.isTenantAdmin) {
-    return { name: 'dashboard' }
+  // Require tenant context — SUPERADMIN without a tenant must go to /admin,
+  // not /dashboard (which itself has requireTenant and would loop).
+  if (to.meta.requireTenant && !auth.hasTenantContext) {
+    return { name: auth.isSuperAdmin ? 'admin-overview' : 'dashboard' }
   }
 
   return true

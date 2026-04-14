@@ -23,7 +23,12 @@ import { LicensesModule } from './licenses/licenses.module';
 import { UsageModule } from './usage/usage.module';
 import { BillingModule } from './billing/billing.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { AuditModule } from './audit/audit.module';
+import { AccountModule } from './account/account.module';
+import { AdminModule } from './admin/admin.module';
 import { HealthController } from './health/health.controller';
+import { MachinesModule } from './machines/machines.module';
+import { PortalModule } from './portal/portal.module';
 
 @Module({
   imports: [
@@ -49,6 +54,11 @@ import { HealthController } from './health/health.controller';
     UsageModule,
     BillingModule,
     WebhooksModule,
+    AuditModule,
+    AccountModule,
+    AdminModule,
+    MachinesModule,
+    PortalModule,
   ],
   controllers: [HealthController],
 })

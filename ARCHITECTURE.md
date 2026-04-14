@@ -48,19 +48,24 @@ AppModule
 ├── ScheduleModule
 ├── ThrottlerModule
 ├── PrismaModule (global)      ← PrismaService
-├── CommonModule (global)      ← RedisService, EncryptionService, AuditService
+├── CommonModule (global)      ← RedisService, EncryptionService, AuditService, EmailService
 │                                 Guards, Decorators, Interceptors
 ├── QueueModule (global)       ← RabbitMqService
 ├── AuthModule                 ← JwtStrategy, ApiKeyStrategy, MultiAuthGuard
-├── TenantsModule
+├── TenantsModule              ← invite flow, Ed25519 keypair generation
 ├── ProductsModule
 ├── PlansModule
 ├── CustomersModule
-├── SubscriptionsModule
+├── SubscriptionsModule        ← change-plan (proration), cancel, pause, resume
 ├── LicensesModule
+├── MachinesModule             ← LicenseActivation management, force-deactivate
 ├── UsageModule                ← UsageProcessor (consumes usage.aggregate)
-├── BillingModule              ← @Cron invoice generation + payment retry
-└── WebhooksModule             ← WebhookProcessor (consumes webhook.deliver)
+├── BillingModule              ← @Cron invoice generation + payment retry + dunning
+├── WebhooksModule             ← WebhookProcessor (consumes webhook.deliver)
+├── AuditModule                ← paginated audit log (controller only, uses PrismaService)
+├── AccountModule              ← tenant self-service billing, plan upgrade, invoices
+├── PortalModule               ← customer self-serve licenses & subscriptions
+└── AdminModule                ← SUPERADMIN: platform metrics, tenant detail, user list
 ```
 
 ---

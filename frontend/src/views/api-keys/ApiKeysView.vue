@@ -6,18 +6,18 @@
     </div>
 
     <!-- New key banner -->
-    <div v-if="newKey" class="rounded-lg bg-green-50 border border-green-200 p-4">
-      <p class="text-sm font-semibold text-green-800 mb-2">API key created — copy it now, it won't be shown again:</p>
+    <div v-if="newKey" class="rounded-lg bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-700 p-4">
+      <p class="text-sm font-semibold text-green-800 dark:text-green-300 mb-2">API key created — copy it now, it won't be shown again:</p>
       <div class="flex items-center gap-3">
-        <code class="flex-1 rounded bg-white px-3 py-2 text-sm font-mono text-gray-900 border border-green-200 overflow-x-auto">{{ newKey }}</code>
+        <code class="flex-1 rounded bg-white dark:bg-gray-800 px-3 py-2 text-sm font-mono text-gray-900 dark:text-white border border-green-200 dark:border-green-700 overflow-x-auto">{{ newKey }}</code>
         <button class="btn-secondary text-sm" @click="copyNewKey">Copy</button>
       </div>
-      <button class="mt-2 text-xs text-green-700 underline" @click="newKey = ''">Dismiss</button>
+      <button class="mt-2 text-xs text-green-700 dark:text-green-300 underline" @click="newKey = ''">Dismiss</button>
     </div>
 
-    <div v-if="loading" class="text-sm text-gray-400">Loading…</div>
+    <div v-if="loading" class="text-sm text-gray-400 dark:text-gray-500">Loading…</div>
 
-    <div v-else-if="!keys.length" class="card p-8 text-center text-sm text-gray-400">
+    <div v-else-if="!keys.length" class="card p-8 text-center text-sm text-gray-400 dark:text-gray-500">
       No API keys yet.
     </div>
 
@@ -28,9 +28,9 @@
         class="card p-4 flex items-center justify-between"
       >
         <div>
-          <p class="text-sm font-medium text-gray-900">{{ key.name }}</p>
-          <p class="text-xs font-mono text-gray-500 mt-0.5">{{ key.keyPrefix }}… · {{ key.scopes.join(', ') }}</p>
-          <p class="text-xs text-gray-400 mt-0.5">Created {{ formatDate(key.createdAt) }}{{ key.lastUsedAt ? ` · Last used ${formatDate(key.lastUsedAt)}` : '' }}</p>
+          <p class="text-sm font-medium text-gray-900 dark:text-white">{{ key.name }}</p>
+          <p class="text-xs font-mono text-gray-500 dark:text-gray-400 mt-0.5">{{ key.keyPrefix }}… · {{ key.scopes.join(', ') }}</p>
+          <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Created {{ formatDate(key.createdAt) }}{{ key.lastUsedAt ? ` · Last used ${formatDate(key.lastUsedAt)}` : '' }}</p>
         </div>
         <div class="flex items-center gap-3">
           <StatusBadge :status="key.status" />
@@ -61,11 +61,11 @@
           </div>
         </div>
         <div>
-          <label class="label">Rate Limit (req/min) <span class="text-gray-400">optional</span></label>
+          <label class="label">Rate Limit (req/min) <span class="text-gray-400 dark:text-gray-500">optional</span></label>
           <input v-model.number="form.rateLimit" type="number" min="1" class="input mt-1" />
         </div>
         <div>
-          <label class="label">Expires At <span class="text-gray-400">optional</span></label>
+          <label class="label">Expires At <span class="text-gray-400 dark:text-gray-500">optional</span></label>
           <input v-model="form.expiresAt" type="date" class="input mt-1" />
         </div>
       </form>

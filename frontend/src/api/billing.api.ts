@@ -1,22 +1,28 @@
 import apiClient from './client'
-import type { Invoice, Payment, PaginatedResponse, PaginationParams } from '@/types'
+import type { Invoice, Payment, BillingAnalytics, RecordPaymentInput } from '@/types'
 
 export const billingApi = {
-  listInvoices: (params?: PaginationParams & { customerId?: string; status?: string }) =>
-    apiClient.get<PaginatedResponse<Invoice>>('/invoices', { params }),
+  // ── Analytics ──────────────────────────────────────────────────────────────
+  getAnalytics: () =>
+    apiClient.get<BillingAnalytics>('/billing/analytics'),
+
+  // ── Invoices ───────────────────────────────────────────────────────────────
+  listInvoices: (params?: { page?: number; limit?: number; customerId?: string; status?: string }) =>
+    apiClient.get<{ data: Invoice[]; total: number }>('/invoices', { params }),
 
   getInvoice: (id: string) =>
     apiClient.get<Invoice>(`/invoices/${id}`),
 
   finalizeInvoice: (id: string) =>
-    apiClient.post<Invoice>(`/invoices/${id}/finalize`),
+    apiClient.patch<Invoice>(`/invoices/${id}/finalize`),
+
+  recordPayment: (id: string, dto: RecordPaymentInput) =>
+    apiClient.post<Payment>(`/invoices/${id}/payments`, dto),
 
   voidInvoice: (id: string) =>
-    apiClient.post<Invoice>(`/invoices/${id}/void`),
+    apiClient.post<void>(`/invoices/${id}/void`),
 
-  listPayments: (params?: PaginationParams & { invoiceId?: string; status?: string }) =>
-    apiClient.get<PaginatedResponse<Payment>>('/payments', { params }),
-
-  getPayment: (id: string) =>
-    apiClient.get<Payment>(`/payments/${id}`),
+  // ── Payments ───────────────────────────────────────────────────────────────
+  listPayments: (params?: { page?: number; limit?: number; invoiceId?: string; status?: string }) =>
+    apiClient.get<{ data: Payment[]; total: number }>('/payments', { params }),
 }

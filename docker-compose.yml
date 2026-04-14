@@ -19,7 +19,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5433:5432"
+      - "5433:5432"
     networks:
       - internal
     healthcheck:
@@ -44,9 +44,15 @@ services:
       DEFAULT_POOL_SIZE: 25
       MIN_POOL_SIZE: 5
     ports:
-      - "127.0.0.1:6433:5432"
+      - "6433:5432"
     networks:
       - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pidof pgbouncer || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
   redis:
     image: redis:7-alpine
@@ -62,7 +68,7 @@ services:
     volumes:
       - redisdata:/data
     ports:
-      - "127.0.0.1:6380:6379"
+      - "6380:6379"
     networks:
       - internal
     healthcheck:
@@ -82,8 +88,8 @@ services:
     volumes:
       - rabbitmqdata:/var/lib/rabbitmq
     ports:
-      - "127.0.0.1:5673:5672"
-      - "127.0.0.1:15673:15672"
+      - "5673:5672"
+      - "15673:15672"
     networks:
       - internal
     healthcheck:
@@ -102,6 +108,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -117,7 +125,7 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev-only-encryption-key-32chars!}
     ports:
-      - "127.0.0.1:3001:3000"
+      - "3003:3000"
     networks:
       - internal
     healthcheck:
@@ -137,6 +145,6 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:3002:80"
+      - "3002:80"
     networks:
       - internal

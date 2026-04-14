@@ -1,12 +1,26 @@
 import apiClient from './client'
-import type { Tenant, TenantMember, PaginatedResponse, PaginationParams } from '@/types'
+import type { Tenant, TenantMember, PaginatedResponse, PaginationParams, User } from '@/types'
+
+export interface InviteInfo {
+  email: string
+  role: string
+  tenant: { id: string; name: string; slug: string }
+  expiresAt: string
+}
+
+export interface CreateTenantResponse {
+  tenant: Tenant
+  accessToken: string
+  refreshToken: string
+  user: User & { tenantId: string }
+}
 
 export const tenantsApi = {
   list: (params?: PaginationParams) =>
     apiClient.get<PaginatedResponse<Tenant>>('/tenants', { params }),
 
   create: (data: Partial<Tenant>) =>
-    apiClient.post<Tenant>('/tenants', data),
+    apiClient.post<CreateTenantResponse>('/tenants', data),
 
   get: (id: string) =>
     apiClient.get<Tenant>(`/tenants/${id}`),
@@ -23,6 +37,16 @@ export const tenantsApi = {
   addMember: (id: string, data: { userId: string; role: string }) =>
     apiClient.post<TenantMember>(`/tenants/${id}/members`, data),
 
-  removeMember: (tenantId: string, userId: string) =>
-    apiClient.delete(`/tenants/${tenantId}/members/${userId}`),
+  removeMember: (tenantId: string, memberId: string) =>
+    apiClient.delete(`/tenants/${tenantId}/members/${memberId}`),
+
+  // ── Invites ──────────────────────────────────────────────────────────────
+  createInvite: (tenantId: string, data: { email: string; role?: string }) =>
+    apiClient.post(`/tenants/${tenantId}/invites`, data),
+
+  getInvite: (token: string) =>
+    apiClient.get<InviteInfo>(`/tenants/invites/${token}`),
+
+  acceptInvite: (token: string, data: { displayName?: string; password?: string }) =>
+    apiClient.post<{ accessToken: string; refreshToken: string; user: any }>(`/tenants/invites/${token}/accept`, data),
 }

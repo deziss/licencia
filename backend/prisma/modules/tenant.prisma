@@ -29,10 +29,19 @@ model Tenant {
   platformSubscriptionId String? @unique
   platformSubscription   Subscription? @relation("PlatformTenantSubscription", fields: [platformSubscriptionId], references: [id])
 
+  // Platform identity — true only for the singleton "Licencia" tenant
+  isPlatform           Boolean  @default(false)
+
+  // Payment method on file (for paying Licencia — stub fields, no real gateway yet)
+  paymentMethodBrand   String?
+  paymentMethodLast4   String?
+  paymentMethodToken   String?
+
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
   members          TenantMember[]
+  inviteTokens     InviteToken[]
   products         Product[]
   plans            Plan[]
   customers        Customer[]

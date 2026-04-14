@@ -33,6 +33,7 @@ model Feature {
   name        String
   description String?
   type        FeatureType     @default(BOOLEAN)
+  aggregationType FeatureAggregationType @default(SUM)
   unitLabel   String?
   resetCycle  UsageResetCycle @default(NONE)
   metadata    Json?

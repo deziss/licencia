@@ -14,15 +14,15 @@
       @page-change="onPage"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">Audit Trail</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Audit Trail</h2>
       </template>
       <template #default="{ row }">
-        <td class="px-6 py-3 text-sm font-mono text-gray-700">{{ (row as AuditLog).action }}</td>
-        <td class="px-6 py-3 text-sm text-gray-600">{{ (row as AuditLog).resource }}</td>
-        <td class="px-6 py-3 text-sm font-mono text-gray-500">{{ (row as AuditLog).resourceId?.slice(0, 8) ?? '—' }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as AuditLog).user?.email ?? '—' }}</td>
-        <td class="px-6 py-3 text-sm text-gray-400">{{ (row as AuditLog).ipAddress ?? '—' }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate((row as AuditLog).createdAt) }}</td>
+        <td class="px-6 py-3 text-sm font-mono text-gray-700 dark:text-gray-300">{{ (row as AuditLog).action }}</td>
+        <td class="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{{ (row as AuditLog).resource }}</td>
+        <td class="px-6 py-3 text-sm font-mono text-gray-500 dark:text-gray-400">{{ (row as AuditLog).resourceId?.slice(0, 8) ?? '—' }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as AuditLog).user?.email ?? '—' }}</td>
+        <td class="px-6 py-3 text-sm text-gray-400 dark:text-gray-500">{{ (row as AuditLog).ipAddress ?? '—' }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate((row as AuditLog).createdAt) }}</td>
       </template>
     </DataTable>
   </div>

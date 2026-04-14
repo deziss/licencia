@@ -26,6 +26,7 @@ const ORDER = [
   'billing.prisma',
   'webhook.prisma',
   'audit.prisma',
+  'invite.prisma',
 ];
 
 const header = `// ═══════════════════════════════════════════════════════════════

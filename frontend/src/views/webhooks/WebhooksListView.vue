@@ -5,9 +5,9 @@
       <button class="btn-primary" @click="showCreate = true">+ Add Endpoint</button>
     </div>
 
-    <div v-if="loading" class="text-sm text-gray-400">Loading…</div>
+    <div v-if="loading" class="text-sm text-gray-400 dark:text-gray-500">Loading…</div>
 
-    <div v-else-if="!endpoints.length" class="card p-8 text-center text-sm text-gray-400">
+    <div v-else-if="!endpoints.length" class="card p-8 text-center text-sm text-gray-400 dark:text-gray-500">
       No webhook endpoints configured.
     </div>
 
@@ -20,8 +20,8 @@
       >
         <div class="flex items-center justify-between">
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-mono font-medium text-gray-900 truncate">{{ ep.url }}</p>
-            <p class="mt-1 text-xs text-gray-500">{{ ep.events.length }} event type(s) subscribed</p>
+            <p class="text-sm font-mono font-medium text-gray-900 dark:text-white truncate">{{ ep.url }}</p>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ ep.events.length }} event type(s) subscribed</p>
           </div>
           <div class="flex items-center gap-3 ml-4">
             <StatusBadge :status="ep.isActive ? 'ACTIVE' : 'DISABLED'" />
@@ -31,11 +31,11 @@
           <span
             v-for="evt in ep.events.slice(0, 5)"
             :key="evt"
-            class="rounded bg-gray-100 px-2 py-0.5 text-xs font-mono text-gray-600"
+            class="rounded bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-xs font-mono text-gray-600 dark:text-gray-400"
           >
             {{ evt }}
           </span>
-          <span v-if="ep.events.length > 5" class="text-xs text-gray-400">+{{ ep.events.length - 5 }} more</span>
+          <span v-if="ep.events.length > 5" class="text-xs text-gray-400 dark:text-gray-500">+{{ ep.events.length - 5 }} more</span>
         </div>
       </div>
     </div>

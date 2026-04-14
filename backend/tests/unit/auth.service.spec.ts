@@ -5,9 +5,9 @@ import { ConfigService } from '@nestjs/config';
 import { AuditAction, PlatformRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
-import { AuthService } from './auth.service';
-import { PrismaService } from '../prisma/prisma.service';
-import { AuditService } from '../common/services/audit.service';
+import { AuthService } from 'auth/auth.service';
+import { PrismaService } from 'prisma/prisma.service';
+import { AuditService } from 'common/services/audit.service';
 
 // ── helpers ────────────────────────────────────────────────────────────────────
 
@@ -231,6 +231,85 @@ describe('AuthService', () => {
       expect(result).toHaveProperty('refreshToken');
       expect(result.tokenType).toBe('Bearer');
     });
+
+    it('includes tenantId in the response user object when the user has a tenant membership', async () => {
+      const hash = await bcrypt.hash(dto.password, 12);
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: dto.email,
+        displayName: 'Alice',
+        passwordHash: hash,
+        status: 'ACTIVE',
+        role: PlatformRole.TENANT_ADMIN,
+      });
+      prisma.user.update.mockResolvedValue({});
+      prisma.tenantMember.findFirst.mockResolvedValue({ tenantId: 'tenant-abc' });
+      prisma.refreshToken.create.mockResolvedValue({});
+
+      const result = await service.login(dto);
+
+      expect(result.user.tenantId).toBe('tenant-abc');
+    });
+
+    it('includes tenantId in the JWT payload when the user has a tenant membership', async () => {
+      const hash = await bcrypt.hash(dto.password, 12);
+      const fakeUser = {
+        id: 'user-1',
+        email: dto.email,
+        displayName: 'Alice',
+        passwordHash: hash,
+        status: 'ACTIVE',
+        role: PlatformRole.TENANT_ADMIN,
+      };
+      prisma.user.findUnique.mockResolvedValue(fakeUser);
+      prisma.user.update.mockResolvedValue({});
+      prisma.tenantMember.findFirst.mockResolvedValue({ tenantId: 'tenant-abc' });
+      prisma.refreshToken.create.mockResolvedValue({});
+
+      // We need a real JwtService instance to inspect the signed payload
+      const jwtService = new JwtService({});
+      const signSpy = jest.spyOn(jwtService, 'sign');
+
+      // Re-build the module with the real spied JwtService
+      const m = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: PrismaService, useValue: prisma },
+          { provide: JwtService, useValue: jwtService },
+          { provide: ConfigService, useValue: makeConfig() },
+          { provide: AuditService, useValue: makeAudit() },
+        ],
+      }).compile();
+      const svc2 = m.get<AuthService>(AuthService);
+
+      await svc2.login(dto);
+
+      expect(signSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ tenantId: 'tenant-abc' }),
+        expect.any(Object),
+      );
+    });
+
+    it('sets tenantId to undefined in the response user object when user has no tenant', async () => {
+      const hash = await bcrypt.hash(dto.password, 12);
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'user-1',
+        email: dto.email,
+        displayName: 'Alice',
+        passwordHash: hash,
+        status: 'ACTIVE',
+        role: PlatformRole.CUSTOMER,
+      });
+      prisma.user.update.mockResolvedValue({});
+      prisma.tenantMember.findFirst.mockResolvedValue(null); // no membership
+      prisma.refreshToken.create.mockResolvedValue({});
+
+      const result = await service.login(dto);
+
+      // tenantId key must be present (undefined) so the frontend can check it
+      expect(result.user).toHaveProperty('tenantId');
+      expect(result.user.tenantId).toBeUndefined();
+    });
   });
 
   // ── refreshToken ────────────────────────────────────────────────────────────
@@ -288,6 +367,43 @@ describe('AuthService', () => {
       );
       expect(result).toHaveProperty('accessToken');
       expect(result).toHaveProperty('refreshToken');
+    });
+
+    it('includes tenantId in the response user object on a successful refresh', async () => {
+      const user = { id: 'user-1', email: 'a@b.com', displayName: 'Alice', role: PlatformRole.TENANT_ADMIN };
+      prisma.refreshToken.findUnique.mockResolvedValue({
+        id: 'rt-1',
+        userId: 'user-1',
+        revokedAt: null,
+        expiresAt: new Date(Date.now() + 86400000),
+        user,
+      });
+      prisma.refreshToken.update.mockResolvedValue({});
+      prisma.tenantMember.findFirst.mockResolvedValue({ tenantId: 'tenant-xyz' });
+      prisma.refreshToken.create.mockResolvedValue({});
+
+      const result = await service.refreshToken('valid-raw-token');
+
+      expect(result.user.tenantId).toBe('tenant-xyz');
+    });
+
+    it('sets tenantId to undefined in refresh response when user has no tenant membership', async () => {
+      const user = { id: 'user-1', email: 'a@b.com', displayName: 'Alice', role: PlatformRole.CUSTOMER };
+      prisma.refreshToken.findUnique.mockResolvedValue({
+        id: 'rt-1',
+        userId: 'user-1',
+        revokedAt: null,
+        expiresAt: new Date(Date.now() + 86400000),
+        user,
+      });
+      prisma.refreshToken.update.mockResolvedValue({});
+      prisma.tenantMember.findFirst.mockResolvedValue(null);
+      prisma.refreshToken.create.mockResolvedValue({});
+
+      const result = await service.refreshToken('valid-raw-token');
+
+      expect(result.user).toHaveProperty('tenantId');
+      expect(result.user.tenantId).toBeUndefined();
     });
   });
 

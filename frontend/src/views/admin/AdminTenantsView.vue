@@ -19,14 +19,14 @@
       @row-click="(r) => router.push(`/admin/tenants/${(r as Tenant).id}`)"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">All Tenants</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">All Tenants</h2>
       </template>
       <template #default="{ row }">
-        <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ (row as Tenant).name }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500 font-mono">{{ (row as Tenant).slug }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as Tenant).billingEmail }}</td>
+        <td class="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">{{ (row as Tenant).name }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400 font-mono">{{ (row as Tenant).slug }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as Tenant).billingEmail }}</td>
         <td class="px-6 py-3"><StatusBadge :status="(row as Tenant).status" /></td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate((row as Tenant).createdAt) }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate((row as Tenant).createdAt) }}</td>
       </template>
     </DataTable>
 
@@ -95,10 +95,17 @@ function formatDate(d: string) {
 
 async function load() {
   loading.value = true
-  const { data } = await tenantsApi.list({ page: page.value, limit, search: search.value || undefined })
-  tenants.value = data.data ?? []
-  total.value = data.total ?? 0
-  loading.value = false
+  try {
+    const { data } = await tenantsApi.list({ page: page.value, limit, search: search.value || undefined })
+    tenants.value = data.data ?? []
+    total.value = data.total ?? 0
+  } catch {
+    toast.error('Failed to load tenants')
+    tenants.value = []
+    total.value = 0
+  } finally {
+    loading.value = false
+  }
 }
 
 function onSearch(q: string) { search.value = q; page.value = 1; load() }

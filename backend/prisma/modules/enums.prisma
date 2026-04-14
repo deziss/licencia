@@ -41,6 +41,12 @@ enum FeatureType {
   METERED
 }
 
+enum FeatureAggregationType {
+  SUM
+  MAX
+  LAST
+}
+
 enum PlanStatus {
   DRAFT
   ACTIVE

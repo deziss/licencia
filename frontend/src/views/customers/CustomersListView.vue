@@ -19,22 +19,22 @@
       @row-click="(r) => router.push(`/customers/${(r as Customer).id}`)"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">All Customers</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">All Customers</h2>
       </template>
       <template #default="{ row }">
         <td class="px-6 py-3">
           <div class="flex items-center gap-3">
-            <div class="h-8 w-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-sm font-medium uppercase">
+            <div class="h-8 w-8 rounded-full bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 flex items-center justify-center text-sm font-medium uppercase">
               {{ (row as Customer).name?.charAt(0) || '?' }}
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-900">{{ (row as Customer).name }}</p>
-              <p class="text-xs text-gray-500">{{ (row as Customer).email }}</p>
+              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ (row as Customer).name }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{{ (row as Customer).email }}</p>
             </div>
           </div>
         </td>
-        <td class="px-6 py-3 text-sm font-mono text-gray-500">{{ (row as Customer).externalId || '—' }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate((row as Customer).createdAt) }}</td>
+        <td class="px-6 py-3 text-sm font-mono text-gray-500 dark:text-gray-400">{{ (row as Customer).externalId || '—' }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate((row as Customer).createdAt) }}</td>
       </template>
     </DataTable>
 
@@ -49,7 +49,7 @@
           <input v-model="form.email" type="email" required class="input mt-1" />
         </div>
         <div>
-          <label class="label">External ID <span class="text-gray-400">(optional)</span></label>
+          <label class="label">External ID <span class="text-gray-400 dark:text-gray-500">(optional)</span></label>
           <input v-model="form.externalId" type="text" class="input mt-1" placeholder="user_123" />
         </div>
       </form>

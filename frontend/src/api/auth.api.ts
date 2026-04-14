@@ -11,7 +11,8 @@ export const authApi = {
   refresh: (refreshToken: string) =>
     apiClient.post<{ accessToken: string; refreshToken: string }>('/auth/refresh', { refreshToken }),
 
-  logout: () => apiClient.post('/auth/logout'),
+  logout: (refreshToken?: string) =>
+    apiClient.post('/auth/logout', refreshToken ? { refreshToken } : {}),
 
   me: () => apiClient.get<User>('/auth/me'),
 }

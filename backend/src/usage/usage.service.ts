@@ -69,11 +69,23 @@ export class UsageService {
     const timestamp = event.timestamp ? new Date(event.timestamp) : new Date();
     const quantity = event.quantity ?? 1;
 
-    // Increment real-time Redis counter
+    // Increment real-time Redis counter based on aggregation strategy
     const periodId = this.getCurrentPeriodId(feature.resetCycle);
     const counterKey = `usage:${tenantId}:${customerId ?? 'anon'}:${feature.id}:${periodId}`;
-    const newTotal = await this.redis.incrByFloat(counterKey, quantity);
-    await this.redis.expire(counterKey, 86400 * 35); // 35-day TTL
+    
+    if (feature.aggregationType === 'MAX') {
+      const currentStr = await this.redis.get(counterKey);
+      const current = currentStr ? parseFloat(currentStr) : 0;
+      if (quantity > current) {
+        await this.redis.set(counterKey, quantity.toString(), 86400 * 35);
+      }
+    } else if (feature.aggregationType === 'LAST') {
+      await this.redis.set(counterKey, quantity.toString(), 86400 * 35);
+    } else {
+      // Default array: SUM
+      await this.redis.incrByFloat(counterKey, quantity);
+      await this.redis.expire(counterKey, 86400 * 35); // 35-day TTL
+    }
 
     // Publish to queue for durable aggregation
     await this.rabbitmq.publish(USAGE_INGEST_QUEUE, {

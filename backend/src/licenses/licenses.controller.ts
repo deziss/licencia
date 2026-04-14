@@ -1,5 +1,5 @@
 import {
-  Controller, Get, Post, Body, Param, UseGuards, HttpCode, HttpStatus,
+  Controller, Get, Post, Delete, Body, Param, UseGuards, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { LicensesService } from './licenses.service';
@@ -29,8 +29,9 @@ export class LicensesController {
 
   @Get()
   @Roles(PlatformRole.TENANT_MEMBER)
-  findAll(@CurrentUser() user: any) {
-    return this.svc.findAll(user.tenantId);
+  async findAll(@CurrentUser() user: any) {
+    const data = await this.svc.findAll(user.tenantId);
+    return { data, total: data.length };
   }
 
   @Get(':id')
@@ -44,6 +45,17 @@ export class LicensesController {
   @Roles(PlatformRole.TENANT_ADMIN)
   revoke(@Param('id') id: string, @Body() dto: RevokeLicenseDto, @CurrentUser() user: any) {
     return this.svc.revoke(id, dto, user.tenantId, user.id);
+  }
+
+  @Delete(':id/activations/:activationId')
+  @HttpCode(HttpStatus.OK)
+  @Roles(PlatformRole.TENANT_ADMIN)
+  deactivateById(
+    @Param('id') id: string,
+    @Param('activationId') activationId: string,
+    @CurrentUser() user: any,
+  ) {
+    return this.svc.deactivateById(id, activationId, user.tenantId);
   }
 
   // ── Validation endpoints — used by customer product instances ─────────────

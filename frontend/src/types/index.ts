@@ -1,7 +1,8 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
 export type PlatformRole = 'SUPERADMIN' | 'TENANT_ADMIN' | 'TENANT_MEMBER' | 'CUSTOMER'
-export type TenantStatus = 'ACTIVE' | 'SUSPENDED' | 'PENDING' | 'ARCHIVED'
+export type TenantStatus = 'ACTIVE' | 'SUSPENDED' | 'PENDING' | 'ARCHIVED' | 'TRIAL' | 'CHURNED'
+export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'BANNED' | 'PENDING_VERIFICATION'
 export type ApiKeyStatus = 'ACTIVE' | 'REVOKED' | 'EXPIRED'
 export type ProductStatus = 'ACTIVE' | 'ARCHIVED' | 'DRAFT'
 export type FeatureType = 'BOOLEAN' | 'LIMIT' | 'METERED'
@@ -30,6 +31,8 @@ export interface User {
   displayName: string
   name?: string
   role: PlatformRole
+  tenantId?: string
+  tenantRole?: string
   status?: string
   createdAt?: string
   updatedAt?: string
@@ -70,7 +73,7 @@ export interface TenantMember {
   userId: string
   tenantId: string
   role: string
-  user: Pick<User, 'id' | 'email' | 'name'>
+  user: Pick<User, 'id' | 'email' | 'displayName'>
   createdAt: string
 }
 
@@ -106,10 +109,13 @@ export interface Plan {
   productId: string
   name: string
   slug: string
+  description?: string
   status: PlanStatus
   billingCycle: BillingCycle
   basePrice: number
   trialDays: number
+  sortOrder?: number
+  isPublic?: boolean
   createdAt: string
   updatedAt: string
   product?: Pick<Product, 'id' | 'name'>
@@ -183,8 +189,8 @@ export interface LicenseKey {
   id: string
   tenantId: string
   customerId: string
-  key: string
-  keyPrefix: string
+  key?: string          // only present immediately after generation
+  keyPrefix: string     // first 12 chars, always present
   type: LicenseKeyType
   status: LicenseKeyStatus
   maxActivations: number
@@ -239,15 +245,44 @@ export interface Invoice {
   subscriptionId?: string
   invoiceNumber: string
   status: InvoiceStatus
+  currency?: string
   subtotal: number
-  tax: number
-  total: number
+  taxRate?: number
+  taxAmount?: number
+  tax: number       // alias for taxAmount
+  totalAmount?: number
+  total: number     // alias for totalAmount
+  amountDue: number
+  amountPaid: number
   dueDate?: string
   paidAt?: string
+  voidedAt?: string
+  billingPeriodStart?: string
+  billingPeriodEnd?: string
   createdAt: string
   updatedAt: string
   customer?: Pick<Customer, 'id' | 'email' | 'name'>
   lineItems?: InvoiceLineItem[]
+  payments?: Payment[]
+}
+
+export interface BillingAnalytics {
+  mrr: number
+  arr: number
+  thisMonthRevenue: number
+  totalRevenue: number
+  openInvoicesCount: number
+  openInvoicesTotal: number
+  overdueInvoicesCount: number
+  overdueInvoicesTotal: number
+  activeSubscriptions: number
+  revenueByMonth: { month: string; amount: number }[]
+}
+
+export interface RecordPaymentInput {
+  amount: number
+  notes?: string
+  reference?: string
 }
 
 export interface InvoiceLineItem {
@@ -343,6 +378,126 @@ export interface PlatformMetrics {
     redis: boolean
     rabbitmq: boolean
   }
+}
+
+// ─── Admin (SUPERADMIN cross-tenant views) ───────────────────────────────────
+
+export interface AdminUserTenantMembership {
+  id?: string
+  role: PlatformRole | string
+  joinedAt?: string
+  tenant: { id: string; name: string; slug: string; status?: TenantStatus; isPlatform?: boolean }
+}
+
+export interface AdminUser {
+  id: string
+  email: string
+  displayName: string
+  avatar?: string
+  role: PlatformRole
+  status: UserStatus
+  emailVerified: boolean
+  lastLoginAt?: string
+  timezone?: string
+  createdAt: string
+  updatedAt?: string
+  tenantMembers: AdminUserTenantMembership[]
+}
+
+export interface TenantStats {
+  tenant: {
+    id: string
+    name: string
+    slug: string
+    status: TenantStatus
+    billingEmail?: string
+    createdAt: string
+  }
+  counts: {
+    customers: number
+    products: number
+    plans: number
+    subscriptions: number
+    activeSubscriptions: number
+    licenseKeys: number
+    members: number
+  }
+  revenue: number
+}
+
+export interface TenantDetailMember {
+  id: string
+  role: PlatformRole
+  joinedAt: string
+  user: { id: string; email: string; displayName: string; role: PlatformRole; status: UserStatus }
+}
+
+export interface TenantDetail {
+  id: string
+  name: string
+  slug: string
+  status: TenantStatus
+  logoUrl?: string
+  primaryColor?: string
+  customDomain?: string
+  billingEmail?: string
+  billingAddress?: string
+  billingCity?: string
+  billingState?: string
+  billingPostcode?: string
+  billingCountry?: string
+  taxId?: string
+  stripeAccountId?: string
+  isPlatform: boolean
+  createdAt: string
+  updatedAt: string
+  members: TenantDetailMember[]
+  counts: {
+    customers: number
+    products: number
+    plans: number
+    subscriptions: number
+    activeSubscriptions: number
+    licenseKeys: number
+    members: number
+  }
+  revenue: number
+}
+
+// ─── Account / Platform Billing ───────────────────────────────────────────────
+
+export interface TenantProfile {
+  id: string
+  name: string
+  slug: string
+  status: TenantStatus
+  logoUrl?: string
+  billingEmail?: string
+  billingAddress?: string
+  billingCity?: string
+  billingState?: string
+  billingPostcode?: string
+  billingCountry?: string
+  taxId?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PaymentMethod {
+  brand: string
+  last4: string
+}
+
+export interface UpcomingInvoice {
+  amount: number
+  dueDate: string
+}
+
+export interface AccountBilling {
+  subscription: (Subscription & { cancelAtPeriodEnd: boolean; cancelReason?: string }) | null
+  plan: (Plan & { entitlements?: PlanEntitlement[]; priceComponents?: PriceComponent[] }) | null
+  upcomingInvoice: UpcomingInvoice | null
+  paymentMethod: PaymentMethod | null
 }
 
 // ─── Pagination ───────────────────────────────────────────────────────────────

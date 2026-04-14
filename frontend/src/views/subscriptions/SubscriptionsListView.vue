@@ -17,14 +17,14 @@
       @row-click="(r) => router.push(`/subscriptions/${(r as Subscription).id}`)"
     >
       <template #header>
-        <h2 class="text-base font-semibold text-gray-900">All Subscriptions</h2>
+        <h2 class="text-base font-semibold text-gray-900 dark:text-white">All Subscriptions</h2>
       </template>
       <template #default="{ row }">
-        <td class="px-6 py-3 text-sm font-medium text-gray-900">{{ (row as Subscription).customer?.email }}</td>
-        <td class="px-6 py-3 text-sm text-gray-600">{{ (row as Subscription).plan?.name }}</td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ (row as Subscription).plan?.billingCycle }}</td>
+        <td class="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">{{ (row as Subscription).customer?.email }}</td>
+        <td class="px-6 py-3 text-sm text-gray-600 dark:text-gray-400">{{ (row as Subscription).plan?.name }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ (row as Subscription).plan?.billingCycle }}</td>
         <td class="px-6 py-3"><StatusBadge :status="(row as Subscription).status" /></td>
-        <td class="px-6 py-3 text-sm text-gray-500">{{ formatDate((row as Subscription).currentPeriodEnd) }}</td>
+        <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate((row as Subscription).currentPeriodEnd) }}</td>
       </template>
     </DataTable>
 
