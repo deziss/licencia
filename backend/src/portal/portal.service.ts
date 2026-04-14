@@ -46,4 +46,13 @@ export class PortalService {
       customerId,
     );
   }
+
+  async getUsageSummary(customerId: string, tenantId: string) {
+    return this.prisma.usageAggregate.findMany({
+      where: { tenantId, customerId },
+      include: { feature: { select: { name: true, unitLabel: true } } },
+      orderBy: { periodStart: 'desc' },
+      take: 20,
+    });
+  }
 }

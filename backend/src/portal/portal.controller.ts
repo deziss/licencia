@@ -46,4 +46,11 @@ export class PortalController {
       dto,
     );
   }
+
+  @Get('usage')
+  @Roles(PlatformRole.CUSTOMER)
+  @ApiOperation({ summary: 'Usage summary for the logged-in customer' })
+  getUsageSummary(@CurrentUser() user: any) {
+    return this.portalService.getUsageSummary(user.sub, user.tenantId);
+  }
 }

@@ -11,6 +11,7 @@ import {
 import * as crypto from 'crypto';
 import {
   UpdateProfileDto, UpgradePlanDto, CancelPlatformSubscriptionDto, SetPaymentMethodDto,
+  UpdateDunningConfigDto,
 } from './dto/account.dto';
 
 const PLATFORM_TENANT_SLUG = 'licencia-platform';
@@ -477,5 +478,37 @@ export class AccountService implements OnModuleInit {
     });
 
     return { message: 'Payment method removed' };
+  }
+
+  // ── Dunning Config ────────────────────────────────────────────────────────
+
+  async getDunningConfig(tenantId: string) {
+    const t = await this.prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { dunningWarningDays: true, dunningFinalDays: true, dunningCancelDays: true },
+    });
+    if (!t) throw new NotFoundException('Tenant not found');
+    return {
+      dunningWarningDays: t.dunningWarningDays ?? 1,
+      dunningFinalDays:   t.dunningFinalDays   ?? 3,
+      dunningCancelDays:  t.dunningCancelDays  ?? 7,
+    };
+  }
+
+  async updateDunningConfig(tenantId: string, dto: UpdateDunningConfigDto) {
+    const updated = await this.prisma.tenant.update({
+      where: { id: tenantId },
+      data: {
+        ...(dto.warningDays !== undefined ? { dunningWarningDays: dto.warningDays } : {}),
+        ...(dto.finalDays   !== undefined ? { dunningFinalDays:   dto.finalDays   } : {}),
+        ...(dto.cancelDays  !== undefined ? { dunningCancelDays:  dto.cancelDays  } : {}),
+      },
+      select: { dunningWarningDays: true, dunningFinalDays: true, dunningCancelDays: true },
+    });
+    return {
+      dunningWarningDays: updated.dunningWarningDays ?? 1,
+      dunningFinalDays:   updated.dunningFinalDays   ?? 3,
+      dunningCancelDays:  updated.dunningCancelDays  ?? 7,
+    };
   }
 }

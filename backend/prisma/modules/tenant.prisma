@@ -37,6 +37,11 @@ model Tenant {
   paymentMethodLast4   String?
   paymentMethodToken   String?
 
+  // Dunning escalation thresholds (days past due)
+  dunningWarningDays   Int?  @default(1)
+  dunningFinalDays     Int?  @default(3)
+  dunningCancelDays    Int?  @default(7)
+
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 

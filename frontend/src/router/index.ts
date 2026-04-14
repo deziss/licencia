@@ -230,6 +230,20 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // ── Customer Portal (no chrome, iframe-embeddable) ────────────────────────
+  {
+    path: '/portal',
+    component: () => import('@/components/layout/PortalLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'portal',
+        component: () => import('@/views/portal/PortalMainView.vue'),
+        meta: { requireRole: 'CUSTOMER' },
+      },
+    ],
+  },
+
   // ── 404 ───────────────────────────────────────────────────────────────────
   {
     path: '/:pathMatch(.*)*',
@@ -262,7 +276,7 @@ router.beforeEach((to) => {
   }
 
   // CUSTOMER with no tenant → must complete onboarding first
-  if (auth.user?.role === 'CUSTOMER' && to.name !== 'onboarding') {
+  if (auth.user?.role === 'CUSTOMER' && to.name !== 'onboarding' && to.name !== 'portal') {
     return { name: 'onboarding' }
   }
 
@@ -276,6 +290,11 @@ router.beforeEach((to) => {
 
   // Require SUPERADMIN
   if (to.meta.requireRole === 'SUPERADMIN' && !auth.isSuperAdmin) {
+    return { name: 'dashboard' }
+  }
+
+  // Require CUSTOMER
+  if (to.meta.requireRole === 'CUSTOMER' && auth.user?.role !== 'CUSTOMER') {
     return { name: 'dashboard' }
   }
 

@@ -1,7 +1,7 @@
 import apiClient from './client'
 import type {
   TenantProfile, AccountBilling, PaymentMethod, Plan, Invoice,
-  InvoiceLineItem, Payment, PaginatedResponse,
+  InvoiceLineItem, Payment, PaginatedResponse, DunningConfig,
 } from '@/types'
 
 export interface UpdateProfilePayload {
@@ -57,4 +57,10 @@ export const accountApi = {
     apiClient.put<PaymentMethod>('/account/billing/payment-method', data),
   removePaymentMethod: () =>
     apiClient.delete<{ message: string }>('/account/billing/payment-method'),
+
+  // Dunning config
+  getDunningConfig: () =>
+    apiClient.get<DunningConfig>('/account/dunning'),
+  updateDunningConfig: (dto: { warningDays?: number; finalDays?: number; cancelDays?: number }) =>
+    apiClient.patch<DunningConfig>('/account/dunning', dto),
 }

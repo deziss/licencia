@@ -4,6 +4,37 @@ All notable changes to Licencia are documented here.
 
 ---
 
+## [0.3.0] — 2026-04-14
+
+### Added
+
+#### Backend
+- **Webhook replay** — `POST /webhooks/deliveries/:id/replay` already existed; no new endpoint needed
+- **Dunning config** — `GET /account/dunning` and `PATCH /account/dunning` (TENANT_ADMIN); thresholds stored as `dunningWarningDays / dunningFinalDays / dunningCancelDays` on the `Tenant` model (default 1/3/7)
+- **Portal usage endpoint** — `GET /portal/usage` (CUSTOMER); returns per-customer `UsageAggregate` records with feature name/unit label
+
+#### Frontend
+- **Webhook Replay button** — "Actions" column added to `WebhookDetailView.vue` deliveries table; failed deliveries show a "Replay" button with in-flight state; list auto-refreshes after replay
+- **Settings → Billing tab** — new tab in `TenantSettingsView.vue` with a 3-field dunning schedule form (Warning Day / Final Warning Day / Cancel Day); loads current tenant config on mount, saves via `PATCH /account/dunning`
+- **Customer Portal** — `/portal` route using no-chrome `PortalLayout.vue` (thin header + sign out, no sidebar); `PortalMainView.vue` shows active subscriptions, license keys, and usage aggregates
+- `frontend/src/api/portal.api.ts` — new API client (`getLicenses`, `getSubscriptions`, `getUsage`)
+
+### Changed
+
+#### Backend
+- **`dunning.service.ts`** — replaced hardcoded Day 1/3/7 thresholds with per-tenant `dunningWarningDays / dunningFinalDays / dunningCancelDays` fields; defaults to 1/3/7 when null
+- **`subscriptions.service.ts` `changePlan()`** — downgrade proration now extends `currentPeriodEnd` by equivalent credit days instead of being silently ignored; response includes `extensionDays`
+
+#### Frontend
+- **`router/index.ts`** — added `/portal` top-level route with `PortalLayout`; CUSTOMER guard updated to allow `portal` route; non-CUSTOMER blocked from `/portal`
+- **`types/index.ts`** — added `DunningConfig` interface
+- **`account.api.ts`** — added `getDunningConfig` and `updateDunningConfig`
+
+### Database Migration
+- `add_tenant_dunning_config` — adds `dunningWarningDays`, `dunningFinalDays`, `dunningCancelDays` (nullable int, defaults 1/3/7) to the `tenants` table
+
+---
+
 ## [0.2.0] — 2026-04-14
 
 ### Added

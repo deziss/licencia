@@ -58,6 +58,32 @@
       </div>
     </div>
 
+    <!-- Billing / Dunning -->
+    <div v-if="activeTab === 'Billing'" class="card p-6 space-y-4">
+      <h2 class="text-base font-semibold">Dunning Schedule</h2>
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        A <code class="bg-gray-100 dark:bg-gray-700 px-1 rounded text-xs">payment.failed</code> webhook fires at each threshold day.
+        On the Cancel Day the subscription is canceled and licenses are revoked.
+      </p>
+      <form class="space-y-4" @submit.prevent="saveDunning">
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="label">Warning Day</label>
+            <input v-model.number="dunningForm.warningDays" type="number" min="1" max="365" class="input mt-1" />
+          </div>
+          <div>
+            <label class="label">Final Warning Day</label>
+            <input v-model.number="dunningForm.finalDays" type="number" min="1" max="365" class="input mt-1" />
+          </div>
+          <div>
+            <label class="label">Cancel Day</label>
+            <input v-model.number="dunningForm.cancelDays" type="number" min="1" max="365" class="input mt-1" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Save Dunning Settings</button>
+      </form>
+    </div>
+
     <!-- Members -->
     <div v-if="activeTab === 'Members'" class="card overflow-hidden">
       <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 px-6 py-4">
@@ -127,6 +153,7 @@ import { ref, onMounted, reactive } from 'vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import Modal from '@/components/common/Modal.vue'
 import { tenantsApi } from '@/api/tenants.api'
+import { accountApi } from '@/api/account.api'
 import { useTenantStore } from '@/stores/tenant.store'
 import { useToast } from '@/composables/useToast'
 import type { TenantMember } from '@/types'
@@ -134,7 +161,7 @@ import type { TenantMember } from '@/types'
 const tenant = useTenantStore()
 const toast = useToast()
 
-const tabs = ['General', 'Payment Gateways', 'Members']
+const tabs = ['General', 'Payment Gateways', 'Billing', 'Members']
 const activeTab = ref('General')
 const members = ref<TenantMember[]>([])
 const showInvite = ref(false)
@@ -143,6 +170,7 @@ const inviteError = ref('')
 const inviteForm = reactive({ email: '', role: 'TENANT_MEMBER' })
 const stripeForm = reactive({ accountId: '' })
 const razorpayForm = reactive({ keyId: '', keySecret: '' })
+const dunningForm = reactive({ warningDays: 1, finalDays: 3, cancelDays: 7 })
 
 async function loadMembers() {
   if (!tenant.currentTenant) return
@@ -176,6 +204,11 @@ async function removeMember(memberId: string) {
   loadMembers()
 }
 
+async function saveDunning() {
+  await accountApi.updateDunningConfig(dunningForm)
+  toast.success('Dunning settings saved')
+}
+
 async function saveStripe() {
   if (!tenant.currentTenant) return
   await tenantsApi.update(tenant.currentTenant.id, { stripeAccountId: stripeForm.accountId } as never)
@@ -186,5 +219,15 @@ async function saveRazorpay() {
   toast.info('Razorpay keys are encrypted and saved via API')
 }
 
-onMounted(loadMembers)
+onMounted(async () => {
+  loadMembers()
+  if (tenant.currentTenant) {
+    try {
+      const { data } = await accountApi.getDunningConfig()
+      dunningForm.warningDays = data.dunningWarningDays
+      dunningForm.finalDays   = data.dunningFinalDays
+      dunningForm.cancelDays  = data.dunningCancelDays
+    } catch { /* non-fatal — keep defaults */ }
+  }
+})
 </script>

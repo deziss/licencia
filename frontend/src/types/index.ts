@@ -464,6 +464,14 @@ export interface TenantDetail {
   revenue: number
 }
 
+// ─── Dunning Config ───────────────────────────────────────────────────────────
+
+export interface DunningConfig {
+  dunningWarningDays: number
+  dunningFinalDays: number
+  dunningCancelDays: number
+}
+
 // ─── Account / Platform Billing ───────────────────────────────────────────────
 
 export interface TenantProfile {

@@ -6,6 +6,7 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { AccountService } from './account.service';
 import {
   UpdateProfileDto, UpgradePlanDto, CancelPlatformSubscriptionDto, SetPaymentMethodDto,
+  UpdateDunningConfigDto,
 } from './dto/account.dto';
 import { MultiAuthGuard } from '../auth/guards/multi-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -107,5 +108,19 @@ export class AccountController {
   @Roles(PlatformRole.TENANT_ADMIN)
   removePaymentMethod(@CurrentUser() user: any) {
     return this.svc.removePaymentMethod(user.tenantId, user.id);
+  }
+
+  // ── Dunning Config ────────────────────────────────────────────────────────
+
+  @Get('dunning')
+  @Roles(PlatformRole.TENANT_ADMIN)
+  getDunningConfig(@CurrentUser() user: any) {
+    return this.svc.getDunningConfig(user.tenantId);
+  }
+
+  @Patch('dunning')
+  @Roles(PlatformRole.TENANT_ADMIN)
+  updateDunningConfig(@Body() dto: UpdateDunningConfigDto, @CurrentUser() user: any) {
+    return this.svc.updateDunningConfig(user.tenantId, dto);
   }
 }

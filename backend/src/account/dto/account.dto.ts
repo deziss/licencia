@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEmail, IsInt, Min, Length } from 'class-validator';
+import { IsString, IsOptional, IsEmail, IsInt, Min, Length, Max } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
@@ -29,4 +29,10 @@ export class SetPaymentMethodDto {
 export class InvoicesQueryDto {
   @ApiProperty({ required: false }) @IsOptional() @IsInt() @Min(1) page?: number;
   @ApiProperty({ required: false }) @IsOptional() @IsInt() @Min(1) limit?: number;
+}
+
+export class UpdateDunningConfigDto {
+  @ApiProperty({ required: false }) @IsOptional() @IsInt() @Min(1) @Max(365) warningDays?: number;
+  @ApiProperty({ required: false }) @IsOptional() @IsInt() @Min(1) @Max(365) finalDays?: number;
+  @ApiProperty({ required: false }) @IsOptional() @IsInt() @Min(1) @Max(365) cancelDays?: number;
 }

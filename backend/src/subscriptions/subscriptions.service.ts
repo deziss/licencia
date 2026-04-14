@@ -131,14 +131,29 @@ export class SubscriptionsService {
       },
     });
 
+    let extensionDays = 0;
+
     if (prorationAmount > 0 && sub.customerId) {
-        await this.billing.generateProrationInvoice(
-            tenantId, 
-            sub.customerId, 
-            id, 
-            prorationAmount, 
-            `Proration charge for upgrade to ${newPlan.name}`
-        );
+      await this.billing.generateProrationInvoice(
+        tenantId,
+        sub.customerId,
+        id,
+        prorationAmount,
+        `Proration charge for upgrade to ${newPlan.name}`,
+      );
+    } else if (prorationAmount < 0) {
+      // Downgrade: extend billing cycle by the equivalent credit value
+      const creditAmount = Math.abs(prorationAmount);
+      const newDailyRate = totalDays > 0 ? Number(newPlan.basePrice) / totalDays : 0;
+      extensionDays = newDailyRate > 0 ? Math.floor(creditAmount / newDailyRate) : 0;
+      if (extensionDays > 0) {
+        const extended = new Date(sub.currentPeriodEnd);
+        extended.setDate(extended.getDate() + extensionDays);
+        await this.prisma.subscription.update({
+          where: { id },
+          data: { currentPeriodEnd: extended },
+        });
+      }
     }
 
     await this.audit.log({
@@ -149,7 +164,7 @@ export class SubscriptionsService {
       metadata: { event: 'plan_changed', oldPlanId: sub.planId, newPlanId: dto.newPlanId, prorationAmount },
     });
 
-    return { message: 'Plan changed', prorationAmount };
+    return { message: 'Plan changed', prorationAmount, extensionDays };
   }
 
   async cancel(id: string, dto: CancelSubscriptionDto, tenantId: string, userId: string) {

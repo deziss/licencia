@@ -34,11 +34,15 @@ export class DunningService {
       const daysPastDue = Math.floor((now.getTime() - sub.pastDueAt.getTime()) / 86400000);
 
       try {
-        if (daysPastDue === 1 && sub.dunningAttemptCount === 0) {
-          await this.processDunningAttempt(sub, 1, 'T+1 Warning Sent');
-        } else if (daysPastDue === 3 && sub.dunningAttemptCount === 1) {
-          await this.processDunningAttempt(sub, 2, 'T+3 Final Warning Sent');
-        } else if (daysPastDue >= 7 && sub.dunningAttemptCount >= 2) {
+        const warningDay = sub.tenant.dunningWarningDays ?? 1;
+        const finalDay   = sub.tenant.dunningFinalDays   ?? 3;
+        const cancelDay  = sub.tenant.dunningCancelDays  ?? 7;
+
+        if (daysPastDue === warningDay && sub.dunningAttemptCount === 0) {
+          await this.processDunningAttempt(sub, 1, `T+${warningDay} Warning Sent`);
+        } else if (daysPastDue === finalDay && sub.dunningAttemptCount === 1) {
+          await this.processDunningAttempt(sub, 2, `T+${finalDay} Final Warning Sent`);
+        } else if (daysPastDue >= cancelDay && sub.dunningAttemptCount >= 2) {
           await this.cancelSubscriptionAndRevokeLicenses(sub.id, sub.tenantId);
         }
       } catch (err) {

@@ -43,11 +43,12 @@
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">HTTP</th>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Attempts</th>
               <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Date</th>
+              <th class="px-6 py-3 text-left text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
             <tr v-if="!deliveries.length">
-              <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-400 dark:text-gray-500">No deliveries yet.</td>
+              <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-400 dark:text-gray-500">No deliveries yet.</td>
             </tr>
             <tr v-for="d in deliveries" :key="d.id">
               <td class="px-6 py-3 text-xs font-mono text-gray-700 dark:text-gray-300">{{ d.event }}</td>
@@ -57,6 +58,16 @@
               </td>
               <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ d.attempts }}</td>
               <td class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400">{{ formatDate(d.createdAt) }}</td>
+              <td class="px-6 py-3">
+                <button
+                  v-if="!d.success"
+                  class="text-xs text-brand-600 dark:text-brand-400 hover:underline disabled:opacity-50"
+                  :disabled="replaying.has(d.id)"
+                  @click="handleReplay(d.id)"
+                >
+                  {{ replaying.has(d.id) ? 'Replaying…' : 'Replay' }}
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -81,6 +92,7 @@ const id = route.params.id as string
 const endpoint = ref<WebhookEndpoint | null>(null)
 const deliveries = ref<WebhookDelivery[]>([])
 const loading = ref(true)
+const replaying = ref(new Set<string>())
 
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -101,6 +113,22 @@ async function handleDelete() {
   await webhooksApi.deleteEndpoint(id)
   toast.success('Endpoint deleted')
   router.push('/webhooks')
+}
+
+async function handleReplay(deliveryId: string) {
+  replaying.value = new Set([...replaying.value, deliveryId])
+  try {
+    await webhooksApi.replayDelivery(deliveryId)
+    toast.success('Delivery replayed')
+    const { data } = await webhooksApi.listDeliveries(id)
+    deliveries.value = Array.isArray(data) ? data : []
+  } catch {
+    toast.error('Replay failed')
+  } finally {
+    const next = new Set(replaying.value)
+    next.delete(deliveryId)
+    replaying.value = next
+  }
 }
 
 onMounted(async () => {
