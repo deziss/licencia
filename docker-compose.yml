@@ -1,10 +1,7 @@
 networks:
   internal:
     driver: bridge
-
     name: licencia_internal_net
-  default:
-    name: licencia_default_net
 volumes:
   pgdata:
   redisdata:
@@ -20,11 +17,11 @@ services:
       POSTGRES_USER: licencia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpassword}
     volumes:
-    - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     ports:
-    - "5433:5432"
+      - "5433:5432"
     networks:
-    - internal
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U licencia -d licencia"]
       interval: 10s
@@ -48,9 +45,9 @@ services:
       DEFAULT_POOL_SIZE: 25
       MIN_POOL_SIZE: 5
     ports:
-    - "6433:5432"
+      - "6433:5432"
     networks:
-    - internal
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "pidof pgbouncer || exit 1"]
       interval: 5s
@@ -70,11 +67,11 @@ services:
       --save 60 1
       --appendonly yes
     volumes:
-    - redisdata:/data
+      - redisdata:/data
     ports:
-    - "6380:6379"
+      - "6380:6379"
     networks:
-    - internal
+      - internal
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-devpassword}", "ping"]
       interval: 10s
@@ -90,12 +87,12 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-devpassword}
       RABBITMQ_DEFAULT_VHOST: licencia
     volumes:
-    - rabbitmqdata:/var/lib/rabbitmq
+      - rabbitmqdata:/var/lib/rabbitmq
     ports:
-    - "5673:5672"
-    - "15673:15672"
+      - "5673:5672"
+      - "15673:15672"
     networks:
-    - internal
+      - internal
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "check_running"]
       interval: 15s
@@ -132,9 +129,9 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-only-refresh-secret}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev-only-encryption-key-32chars!}
     ports:
-    - "3003:3000"
+      - "3003:3000"
     networks:
-    - internal
+      - internal
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/v1/health || exit 1"]
       interval: 15s
@@ -152,6 +149,6 @@ services:
       api:
         condition: service_healthy
     ports:
-    - "3002:80"
+      - "3002:80"
     networks:
-    - internal
+      - internal
