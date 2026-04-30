@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../common/services/audit.service';
 import { AuditAction, PlatformRole } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 import * as crypto from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 import { RegisterDto, LoginDto, CreateApiKeyDto } from './dto/auth.dto';
@@ -31,7 +31,13 @@ export class AuthService {
       throw new ConflictException('Email already registered');
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 12);
+    const passwordHash = await argon2.hash(dto.password, {
+      type: argon2.argon2id,
+      memoryCost: 65536,
+      timeCost: 3,
+      parallelism: 4,
+    });
+
     const user = await this.prisma.user.create({
       data: {
         email: dto.email,
@@ -60,7 +66,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const valid = await bcrypt.compare(dto.password, user.passwordHash);
+    const valid = await argon2.verify(user.passwordHash, dto.password);
     if (!valid) {
       await this.auditService.log({
         userId: user.id,
@@ -144,9 +150,9 @@ export class AuthService {
 
   async createApiKey(dto: CreateApiKeyDto, userId: string, tenantId: string) {
     const rawKey = `lic_live_${uuidv4().replace(/-/g, '')}`;
-    const keyHash = await bcrypt.hash(rawKey, 12);
+    const keyHash = await argon2.hash(rawKey);
     const keyLookupHash = crypto
-      .createHash('sha256')
+      .createHash('sha512')
       .update(rawKey)
       .digest('hex');
     const keyPrefix = rawKey.substring(0, 12);

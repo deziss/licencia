@@ -73,4 +73,11 @@ export class LicensesController {
   deactivate(@Body() dto: DeactivateLicenseDto, @CurrentUser() user: any) {
     return this.svc.deactivate(dto, user?.tenantId);
   }
+
+  @Post('reactivate')
+  @RequireScopes('license:validate')
+  @HttpCode(HttpStatus.OK)
+  reactivate(@Body() dto: ValidateLicenseDto, @CurrentUser() user: any) {
+    return this.svc.reactivate(dto);
+  }
 }

@@ -20,6 +20,7 @@ export class MultiAuthGuard extends AuthGuard(['jwt', 'api-key']) {
 
   handleRequest(err: any, user: any) {
     if (err || !user) {
+      console.error("MultiAuthGuard failed:", err, user);
       // If both strategies fail, return null (let individual endpoints handle)
       return null;
     }

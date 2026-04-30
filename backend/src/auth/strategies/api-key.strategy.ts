@@ -5,7 +5,7 @@ import { Request } from 'express';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../common/services/redis.service';
 import * as crypto from 'crypto';
-import * as bcrypt from 'bcrypt';
+import * as argon2 from 'argon2';
 
 @Injectable()
 export class ApiKeyStrategy extends PassportStrategy(Strategy, 'api-key') {
@@ -25,7 +25,7 @@ export class ApiKeyStrategy extends PassportStrategy(Strategy, 'api-key') {
       throw new UnauthorizedException('Invalid API key');
     }
 
-    const lookupHash = crypto.createHash('sha256').update(rawKey).digest('hex');
+    const lookupHash = crypto.createHash('sha512').update(rawKey).digest('hex');
 
     // Check cache first
     const cached = await this.redis.get(`apikey:${lookupHash}`);
@@ -47,8 +47,8 @@ export class ApiKeyStrategy extends PassportStrategy(Strategy, 'api-key') {
       throw new UnauthorizedException('Invalid API key');
     }
 
-    // Verify with bcrypt as second factor
-    const valid = await bcrypt.compare(rawKey, apiKey.keyHash);
+    // Verify with argon2 as second factor
+    const valid = await argon2.verify(apiKey.keyHash, rawKey);
     if (!valid) {
       throw new UnauthorizedException('Invalid API key');
     }
@@ -62,7 +62,11 @@ export class ApiKeyStrategy extends PassportStrategy(Strategy, 'api-key') {
     }
 
     // Cache for 5 minutes
-    await this.redis.set(`apikey:${lookupHash}`, JSON.stringify(apiKey), 300);
+    await this.redis.set(
+      `apikey:${lookupHash}`,
+      JSON.stringify(apiKey, (key, value) => (typeof value === 'bigint' ? value.toString() : value)),
+      300
+    );
 
     // Update last used (fire-and-forget)
     this.prisma.apiKey

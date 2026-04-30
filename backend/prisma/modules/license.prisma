@@ -29,6 +29,13 @@ model LicenseKey {
 
   entitlements    Json?
   metadata        Json?
+
+  // Enhanced Licensing
+  checkInInterval   Int?      @default(24)    // Mandatory check-in interval in hours
+  onlineGracePeriod Int?      @default(168)   // Grace period in hours if offline
+  isCommunity       Boolean   @default(false) // If true, allows localhost bypass
+  reactivationCount Int       @default(0)     // Tracks how many times license moved hardware
+
   revokedAt       DateTime?
   revokeReason    String?
 
@@ -52,9 +59,14 @@ model LicenseActivation {
   licenseKey      LicenseKey @relation(fields: [licenseKeyId], references: [id], onDelete: Cascade)
 
   hardwareId      String
+  macAddress      String?    // Primary hardware identifier
   deviceName      String?
   os              String?
   appVersion      String?
+
+  // Lease management
+  leaseToken      String?    @db.Text
+  leaseExpiresAt  DateTime?
 
   ipAddress       String?
   lastSeenAt      DateTime   @default(now())

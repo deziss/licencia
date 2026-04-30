@@ -85,6 +85,16 @@ npx prisma migrate dev
 npm run start:dev
 ```
 
+### Seeding an Environment
+
+To seed a base organization, user, and generate valid offline/online license keys for integration (e.g. into Opsmind), use the generic seed script:
+
+```bash
+cd backend
+PROJECT_NAME="Opsmind" PROJECT_SLUG="opsmind" OWNER_EMAIL="admin@opsmind.local" node seed_project.js
+```
+This will print out a valid `API_KEY` and `LICENSE_KEY` for integration.
+
 ---
 
 ## Environment Variables

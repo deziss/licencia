@@ -2,9 +2,10 @@
 
 Integrate Licencia's license validation into any application in three steps:
 
-1. **Validate** the license key on startup (sends hardware fingerprint, activates the seat)
-2. **Read** entitlements to gate features
-3. **Deactivate** the seat on clean shutdown
+1. **Validate** the license key on startup (sends hardware fingerprint & MAC, activates the seat)
+2. **Read** entitlements and store the signed **Lease Token**
+3. **Check-in** periodically to refresh the lease
+4. **Deactivate** the seat on clean shutdown (or **Reactivate** to migrate hardware)
 
 ---
 
@@ -14,6 +15,7 @@ Integrate Licencia's license validation into any application in three steps:
 |--------|--------------|
 | Validate / activate | `POST /api/v1/licenses/validate` |
 | Deactivate seat | `POST /api/v1/licenses/deactivate` |
+| Reactivate / Migrate | `POST /api/v1/licenses/reactivate` |
 
 **Auth header:** `x-api-key: lic_live_<your_api_key>`
 
@@ -22,6 +24,7 @@ Integrate Licencia's license validation into any application in three steps:
 {
   "key": "LIC-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX",
   "hardwareId": "<device-fingerprint>",
+  "macAddress": "00:11:22:33:44:55",
   "deviceName": "my-server",
   "os": "linux",
   "appVersion": "1.0.0"
@@ -36,7 +39,10 @@ Integrate Licencia's license validation into any application in three steps:
   "type": "ONLINE",
   "expiresAt": "2027-01-01T00:00:00Z",
   "entitlements": { "tier": "pro", "max_seats": 10 },
-  "nextCheckIn": 3600
+  "leaseToken": "ey...",
+  "leaseExpiresAt": "2026-04-22T09:00:00Z",
+  "checkInInterval": 24,
+  "onlineGracePeriod": 168
 }
 ```
 
@@ -56,8 +62,24 @@ Integrate Licencia's license validation into any application in three steps:
 | Android | `SHA-256(Settings.Secure.ANDROID_ID)` |
 | iOS | `SHA-256(UIDevice.current.identifierForVendor)` |
 | Web SaaS | Use server-side tenant/session ID — never expose the API key to the browser |
+| Community Edition | Use `localhost` as `hardwareId` for local bypass |
 
 ---
+
+## Hybrid Offline (Lease-based) Protocol
+
+Licencia uses a **Lease-based protocol** to support hybrid online/offline environments:
+
+1.  **Online Check-in**: On startup, the app calls `/validate`. Licencia returns a signed `leaseToken` (Ed25519 JWT).
+2.  **Local Storage**: The app stores the `leaseToken` locally (e.g., in a secure file or `localStorage`).
+3.  **Local Verification**: The app can verify the `leaseToken` locally using the **Tenant Public Key** (retrieved once or bundled).
+4.  **Offline Period**: If the server is unreachable, the app allows access as long as the `leaseToken` hasn't expired (`leaseExpiresAt`).
+5.  **Grace Period**: If the lease expires while offline, the app may enter an `onlineGracePeriod` (e.g., 7 days) where it warns the user but continues to function.
+
+## Community Edition (Localhost Bypass)
+
+For projects with a **Community Edition**, set the `isCommunity` flag on the license key. 
+If the application detects it's running on `localhost` (determined by `hardwareId: "localhost"`), the Licencia server will allow bypass without counting against activation limits.
 
 ## Go
 

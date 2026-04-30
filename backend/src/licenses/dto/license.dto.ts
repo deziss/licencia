@@ -12,6 +12,10 @@ export class GenerateLicenseDto {
   @ApiProperty({ required: false }) @IsOptional() @IsString() subscriptionId?: string;
   @ApiProperty({ required: false }) @IsOptional() entitlements?: Record<string, any>;
   @ApiProperty({ required: false }) @IsOptional() metadata?: Record<string, any>;
+
+  @ApiProperty({ required: false }) @IsOptional() @IsInt() checkInInterval?: number;
+  @ApiProperty({ required: false }) @IsOptional() @IsInt() onlineGracePeriod?: number;
+  @ApiProperty({ required: false }) @IsOptional() isCommunity?: boolean;
 }
 
 export class ValidateLicenseDto {
@@ -20,6 +24,7 @@ export class ValidateLicenseDto {
   @ApiProperty({ required: false }) @IsOptional() @IsString() deviceName?: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() os?: string;
   @ApiProperty({ required: false }) @IsOptional() @IsString() appVersion?: string;
+  @ApiProperty({ required: false }) @IsOptional() @IsString() macAddress?: string;
 }
 
 export class DeactivateLicenseDto {
