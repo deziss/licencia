@@ -33,3 +33,4 @@ coverage/
 pgdata/
 redisdata/
 rabbitmqdata/
+graphify-out/
