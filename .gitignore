@@ -34,3 +34,6 @@ pgdata/
 redisdata/
 rabbitmqdata/
 graphify-out/
+.agents/
+.claude/
+.specify/

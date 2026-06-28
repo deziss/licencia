@@ -1,0 +1,27 @@
+# LOCAL DEV OVERRIDE — run licencia as the shared licensing service.
+# api uses host pgbouncer (-> shared postgres alias) + DIRECT postgres, host
+# redis, host rabbitmq. Bundled postgres/pgbouncer/redis/rabbitmq removed.
+# Consumers reach the API as http://licencia-api:3000 (stable container_name).
+# Requires local_stack `messaging` profile (rabbitmq) + vhost `licencia`
+# (scripts/ensure-rabbitmq-vhosts.sh creates it).
+services:
+  api:
+    depends_on: !reset null
+    env_file:
+      - .env.local
+    networks:
+      - internal
+      - local_stack_backend
+  frontend:
+    depends_on: !reset null
+    networks:
+      - internal
+
+  postgres: !reset null
+  pgbouncer: !reset null
+  redis: !reset null
+  rabbitmq: !reset null
+
+networks:
+  local_stack_backend:
+    external: true
